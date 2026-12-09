@@ -2,7 +2,7 @@
   "name": "@llblab/skills",
   "version": "1.20.1",
   "private": false,
-  "description": "14 standalone agent skills for software execution, design, review, context, releases, collaboration, skill development, and speech.",
+  "description": "16 standalone agent skills for software execution, design, review, context, releases, collaboration, skill development, and speech.",
   "keywords": [
     "agent-skills",
     "ai",
@@ -24,7 +24,7 @@
     "url": "git+https://github.com/llblab/skills.git"
   },
   "scripts": {
-    "validate": "npm audit --omit=dev && npm pack --dry-run"
+    "validate": "node --test tests/openai-audio.test.mjs && npm audit --omit=dev && npm pack --dry-run"
   },
   "files": [
     "abcd-context/",
@@ -39,6 +39,8 @@
     "groq-stt/",
     "mistral-stt/",
     "motion-design/",
+    "openai-stt/",
+    "openai-tts/",
     "re-review/",
     "release-flow/"
   ],
