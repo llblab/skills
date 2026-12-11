@@ -1,10 +1,8 @@
 {
-  "description": "Synthesize speech from text through OpenAI, Gemini, or free Microsoft Edge TTS (with automatic fallback).",
+  "description": "Synthesize speech from text with Gemini TTS.",
   "args": [
     "text:string",
-    "provider:string=auto",
-    "lang:string=ru",
-    "rate:string=+30%"
+    "voice:string=default"
   ],
-  "template": "{skill_dir}/scripts/say.sh --text {text} --provider {provider} --lang {lang} --rate {rate}"
+  "template": "{skill_dir}/scripts/say.sh --text {text} --voice {voice}"
 }
