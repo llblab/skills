@@ -1,0 +1,11 @@
+{
+  "description": "Transcribe an audio file through OpenAI, Groq, Mistral, or Gemini STT (with optional fallback).",
+  "args": [
+    "file:path",
+    "provider:string=auto",
+    "lang:string=auto",
+    "model:string=default",
+    "diarize:bool=false"
+  ],
+  "template": "{skill_dir}/scripts/transcribe.sh --file {file} --provider {provider} --lang {lang} --model {model} --diarize={diarize}"
+}

@@ -1,9 +1,0 @@
-{
-  "description": "Synthesize speech from text through the Edge TTS skill.",
-  "args": [
-    "text:string",
-    "lang:string=ru",
-    "rate:string=+30%"
-  ],
-  "template": "{skill_dir}/scripts/say.sh {text} {lang} {rate}"
-}

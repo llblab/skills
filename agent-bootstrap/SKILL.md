@@ -246,7 +246,7 @@ Report only what the available evidence supports.
 ### Read the Evaluation Correctly
 
 - A clearer description that no longer selects a previously supported task is not automatically an improvement. Check that the responsibility moved legitimately rather than disappearing.
-- An edge case that needs external evidence should remain unresolved until that evidence exists; do not rewrite acceptance criteria around the missing input.
+- If evidence needed to verify a behavioral claim is unavailable, leave that claim unverified and keep the original acceptance criteria. You may retain the revision as provisional only if the active contract permits it. Report which checks passed, what evidence is missing, and what check would resolve the gap. Structural checks alone do not verify behavior or waive any required gate.
 - A workflow that works only with a particular neighbor, hidden file, or shared session has not established portability. Check the declared interface and an independent path.
 - Repeated successful execution does not establish emergence unless it produces a useful result beyond the credible baseline.
 - Fewer words can reduce carrying cost, but examples and local reminders may improve reliable execution. Keep them when they distinguish a real failure class; do not use length alone as the success criterion.
