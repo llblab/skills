@@ -237,6 +237,8 @@ For skill selection, evaluate ordinary requests against the relevant available s
 
 Forced invocation can test execution but cannot establish reliable selection.
 
+For portable operators, compare ordinary requests in a second harness without the original provider. Vary only the advertised capabilities: absent, installed but inactive, equivalent under a different name, or competing with an immediate-only tool. Test interruption and lost scope as well as successful use. Check that the agent uses compatible tools proactively when justified, preserves useful standalone work without them, and never invents delivery. Compare verified results, wrong selections, unnecessary reads (including provider manuals), tool calls and measured context tokens under matching settings. Report unobserved metrics as unknown, not zero.
+
 Use safe fixtures or isolated environments when evaluation could otherwise modify live systems or exceed the active authority.
 
 Structural validation, textual consistency, and behavioral success are different forms of evidence.
