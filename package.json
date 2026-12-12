@@ -1,8 +1,8 @@
 {
   "name": "@llblab/skills",
-  "version": "1.21.1",
+  "version": "1.22.0",
   "private": false,
-  "description": "13 standalone agent skills for software execution, design, review, context, releases, collaboration, skill development, and speech.",
+  "description": "14 standalone agent skills for software execution, design, review, context, releases, collaboration, skill development, interactive documentation, and speech.",
   "keywords": [
     "agent-skills",
     "ai",
@@ -38,6 +38,7 @@
     "motion-design/",
     "re-review/",
     "release-flow/",
+    "semantic-atlas/",
     "speech-to-text/",
     "text-to-speech/"
   ],
