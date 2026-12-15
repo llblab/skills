@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { basename, dirname } from 'node:path';
 import { readFileSync } from 'node:fs';
-import register from '../index.js';
+import register from '../../index.js';
 
 test('discovery fills only unoccupied skill names and rechecks every hook', () => {
   const commands = [{ source: 'prompt', name: 'skill:skill-evolution' }];
@@ -12,7 +12,7 @@ test('discovery fills only unoccupied skill names and rechecks every hook', () =
     discover = handler;
   } });
   const names = () => (discover()?.skillPaths ?? []).map(path => basename(dirname(path)));
-  const manifest = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const manifest = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
   const expected = manifest.files.filter(entry => entry.endsWith('/')).map(entry => entry.slice(0, -1));
   assert.deepEqual(names(), expected);
   assert.ok(expected.includes('skill-evolution'));

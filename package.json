@@ -25,7 +25,7 @@
     "url": "git+https://github.com/llblab/skills.git"
   },
   "scripts": {
-    "test": "node --test test/discovery.test.mjs",
+    "test": "node --test .github/tests/discovery.test.mjs",
     "validate": "npm test && npm audit --omit=dev && npm pack --dry-run"
   },
   "files": [
