@@ -215,6 +215,26 @@ function findLooseListBlankLines(text) {
   return violations;
 }
 
+function maskCode(line) {
+  if (!line.includes("`")) return line;
+  const runs = [...line.matchAll(/`+/g)];
+  const next = new Map();
+  for (let i = runs.length - 1; i >= 0; i--) {
+    const width = runs[i][0].length;
+    runs[i].close = next.get(width);
+    next.set(width, i);
+  }
+  let start = 0, result = "";
+  for (let i = 0; i < runs.length; i++) {
+    const { index, close } = runs[i];
+    if (close === undefined || /(?:^|[^\\])(?:\\\\)*\\$/.test(line.slice(start, index))) continue;
+    result += line.slice(start, index) + " ";
+    start = runs[close].index + runs[close][0].length;
+    i = close;
+  }
+  return result + line.slice(start);
+}
+
 function stripFences(text) {
   return markdownLines(text)
     .filter(({ outsideFence }) => outsideFence)
@@ -339,7 +359,8 @@ for (const file of mdFiles) {
     continue;
   }
   const base = path.dirname(file);
-  const text = stripFences(read(file));
+  // Ignore literal examples, not adjacent links or unmatched backticks.
+  const text = stripFences(read(file)).split("\n").map(maskCode).join("\n");
   for (const m of text.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
     const raw = m[1];
     if (/^(https?:|mailto:)/.test(raw)) continue;

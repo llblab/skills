@@ -28,6 +28,14 @@ try {
   const invalidLineRefOutput = run([invalidLineRefRoot], {
     withoutRootEnv: true,
   });
+  const sample = path.join(tableRoot, "docs/examples.md");
+  fs.writeFileSync(sample, "Use `![example](fake.svg)` or ``[a](fake.md) ` x``.\n");
+  checkSuccess("literal link examples", run([tableRoot]));
+  fs.appendFileSync(sample, "After `code` [real](missing.md)\n");
+  const adjacent = run([tableRoot]);
+  assert(adjacent.status === 1 && adjacent.stdout.includes("Broken link: missing.md"),
+    "real links beside code are checked");
+  fs.unlinkSync(sample);
   const compactTableOutput = run([tableRoot], { withoutRootEnv: true });
   fs.writeFileSync(
     path.join(tableRoot, "docs/table.md"),
