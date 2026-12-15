@@ -1,8 +1,13 @@
 {
   "name": "@llblab/skills",
-  "version": "2.2.0",
+  "version": "2.3.0",
+  "bin": {
+    "abcd-context": "abcd-context/scripts/validate-context.mjs",
+    "domain-dag": "domain-dag/scripts/validate-domain-dag.mjs"
+  },
   "private": false,
   "type": "module",
+  "main": "./pi-extension.js",
   "description": "14 standalone agent skills for software execution, design, review, context, releases, collaboration, skill development, interactive documentation, and speech.",
   "keywords": [
     "agent-skills",
@@ -25,7 +30,7 @@
     "url": "git+https://github.com/llblab/skills.git"
   },
   "scripts": {
-    "test": "node --test .github/tests/boundaries.test.mjs .github/tests/discovery.test.mjs semantic-atlas/scripts/build.test.mjs semantic-atlas/scripts/pages.test.mjs && node abcd-context/scripts/_self-test.mjs",
+    "test": "node --test .github/tests/boundaries.test.mjs .github/tests/pi-extension.test.mjs semantic-atlas/scripts/build.test.mjs semantic-atlas/scripts/pages.test.mjs && node abcd-context/scripts/_self-test.mjs",
     "validate": "npm test && node domain-dag/scripts/validate-domain-dag.mjs --config .github/domain-dag.json && node abcd-context/scripts/validate-context.mjs . && npm audit --omit=dev && node .github/tests/package.mjs"
   },
   "files": [
@@ -43,8 +48,7 @@
     "semantic-atlas/",
     "speech-to-text/",
     "text-to-speech/",
-    "p-extension.js",
-    "index.js"
+    "pi-extension.js"
   ],
   "publishConfig": {
     "access": "public"

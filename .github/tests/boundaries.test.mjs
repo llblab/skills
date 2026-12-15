@@ -18,7 +18,7 @@ test('collection policy distinguishes internal, sibling and adapter imports', t 
   assert.equal(ok.status, 0, ok.stdout);
   assert.match(ok.stdout, /local edges 1/);
   writeFileSync(join(root, 'a/main.mjs'), 'import "../b/lib.mjs";');
-  writeFileSync(join(root, 'p-extension.js'), 'import "./a/lib.mjs";');
+  writeFileSync(join(root, 'pi-extension.js'), 'import "./a/lib.mjs";');
   const bad = check();
   assert.equal(bad.status, 1, bad.stdout);
   assert.match(bad.stdout, /Keep skill packages independent/);

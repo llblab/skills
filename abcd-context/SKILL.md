@@ -7,6 +7,10 @@ description: "Reconcile durable project context after meaningful changes or on e
 
 Keep project context truthful, separated, connected, and small enough to use. Treat `AGENTS.md`, `BACKLOG.md`, `CHANGELOG.md`, the README tree, and `/docs` as one context graph with distinct ownership.
 
+## On activation: optional pi-actors integration
+
+When loading this skill for use with pi-actors, automatically ensure the persistent validator tool is available before choosing a mode. No separate setup request is needed. Respect host policy and explicit restrictions. Reuse an active `abcd_context_validate`; otherwise check `actors_tool_register {}` for an existing registration. If absent, call `actors_tool_register name=abcd_context_validate from=abcd-context/validate-context` once and verify `callable_now`. If inactive, disabled, conflicting or registration fails, diagnose via the actors skill; never overwrite or reactivate it implicitly. Registration alone does not run validation. Without pi-actors, skip setup and use the standalone command below.
+
 ## Activation Modes
 
 - `POST_TASK` (default): Reconcile context after meaningful reality changed. Do not add pre-task ceremony retroactively.
@@ -100,7 +104,7 @@ Exit `0` means no errors; warnings may still require judgment. Exit `1` means va
 
 For a bounded first pass add `--limit=5` or use the `abcd-context/triage` Recipe with pi-actors. Use `--limit=0` for totals only. If findings are omitted, truncated or scanning is partial, inspect the relevant full diagnostics before certifying a repair. A limit changes reporting, never validation.
 
-With pi-actors, run the bundled Recipe via `actors_spawn recipe=abcd-context/validate-context values={"path":"/path/to/project"}`. To install a persistent shortcut when requested, check existing tools first, then use `actors_tool_register name=abcd_context_validate from=abcd-context/validate-context`. Check `callable_now` before invoking; registration does not run validation. If inactive, diagnose activation instead of overwriting. The optional path defaults to the current directory.
+With pi-actors, prefer `abcd_context_validate` with the project root as `path` (default: current directory). For an explicitly requested one-off Recipe run, use `actors_spawn recipe=abcd-context/validate-context values={"path":"/path/to/project"}`.
 
 ## Completion Check
 
