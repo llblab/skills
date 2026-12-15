@@ -69,6 +69,8 @@ For broad improvement requests, sample real tasks before ranking skills. Trace e
 - **Merge** only when the same evidence drives the same decision under compatible permissions. Shared vocabulary is insufficient: a reviewer may diagnose a defect without authority to fix it.
 - **Retire** only after mapping surviving callers, aliases and protected scenarios to a verified replacement or explicitly approved removal. Check packaged discovery as well as source paths.
 
+Test portability from the consumer's entrypoint. A collection index can hide a missing local handoff: follow conditional reading instructions from the skill alone, then compare the required files with the actual distribution. A reachable file does not prove the agent selects it at the right time.
+
 Compare the smallest alternative against leaving the collection unchanged. Replay both the motivating task and a neighboring task that should remain unaffected. If the evidence cannot distinguish alternatives, name the deciding probe rather than reorganizing.
 
 ## Unit of Change: Falsifiable Hypothesis

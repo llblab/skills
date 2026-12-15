@@ -278,7 +278,7 @@ const changelogFile = path.join(root, "CHANGELOG.md");
 const readme = path.join(root, "README.md");
 if (fs.existsSync(readme)) {
   const txt = read(readme);
-  txt.includes("docs/README.md")
+  if (exists("docs/README.md")) txt.includes("docs/README.md")
     ? pass("README links to docs/README.md")
     : warn("README missing link to docs/README.md");
   contextName && txt.includes(contextName)
@@ -317,7 +317,7 @@ else
   );
 fs.existsSync(changelogFile)
   ? pass("CHANGELOG.md detected")
-  : warn("CHANGELOG.md missing");
+  : info("No root CHANGELOG.md; history coverage not evaluated");
 
 if (
   contextFile &&
@@ -349,10 +349,12 @@ if (planFile && fs.existsSync(changelogFile)) {
 progress("Checking documentation links...");
 const mdFiles = walk(root);
 let broken = false;
-const targets = new Set();
+const edges = new Map();
+let incomplete = false;
 for (const file of mdFiles) {
   const sourceSize = fs.statSync(file).size;
   if (sourceSize > markdownLinkScanMaxBytes) {
+    incomplete = true;
     info(
       `Skipped link validation for large Markdown file: ${rel(file)} (${sourceSize} bytes > ${markdownLinkScanMaxBytes})`,
     );
@@ -376,7 +378,9 @@ for (const file of mdFiles) {
       broken = true;
       continue;
     }
-    if (target !== file) targets.add(path.resolve(target));
+    const destination = fs.statSync(target).isDirectory() ? path.join(target, "README.md") : target;
+    if (!edges.has(file)) edges.set(file, new Set());
+    edges.get(file).add(destination);
     if (anchor && fs.statSync(target).isFile()) {
       const lineRef = anchor.match(/^L([1-9]\d*)(?:-L([1-9]\d*))?$/);
       if (lineRef) {
@@ -407,20 +411,40 @@ for (const file of mdFiles) {
 }
 if (!broken) pass("Documentation links validated");
 
-let readmeOrphans = 0;
-for (const file of mdFiles.filter(
-  (f) =>
-    path.basename(f) === "README.md" &&
-    path.resolve(f) !== path.resolve(readme),
-)) {
-  if (!targets.has(path.resolve(file))) {
-    warn(
-      `Unreachable README entrypoint: ${rel(file)} (no inbound markdown links)`,
-    );
-    readmeOrphans++;
+// Traverse only observed edges. A disconnected cycle has inbound links too.
+function reachable(start, scope = "") {
+  const seen = new Set([start]);
+  for (const file of seen)
+    for (const next of edges.get(file) ?? [])
+      if (next.startsWith(scope)) seen.add(next);
+  return seen;
+}
+
+if (fs.existsSync(readme)) {
+  const linked = reachable(readme);
+  for (const file of mdFiles)
+    if (path.basename(file) === "README.md" && !linked.has(file))
+      warn(`No observed path from root README: ${rel(file)}`);
+}
+// A local reference must survive installation without sibling packages.
+let owners = 0, references = 0;
+for (const entry of mdFiles) {
+  if (path.basename(entry) !== "SKILL.md") continue;
+  owners++;
+  const owner = path.dirname(entry);
+  const refs = path.join(owner, "references");
+  if (!fs.existsSync(refs)) continue;
+  const linked = reachable(entry, owner + path.sep);
+  for (const resource of walk(refs)) {
+    references++;
+    if (linked.has(resource)) continue;
+    const message = `No local path from ${rel(entry)} to ${rel(resource)}`;
+    if (incomplete) warn(message);
+    else fail(message);
   }
 }
-if (!readmeOrphans) pass("README entrypoints are reachable");
+if (owners) info(`Skill entrypoints: ${owners}; Markdown references: ${references}`);
+if (incomplete) info("Reachability is partial: large Markdown sources were skipped");
 
 if (contextFile)
   read(contextFile).includes("Meta-Protocol Principles")
@@ -546,30 +570,14 @@ if (contextFile) {
 }
 fs.existsSync(docsDir)
   ? pass("Documentation directory exists")
-  : warn("Documentation directory missing");
+  : info("No docs directory; docs coverage not evaluated");
 
 const docsIndex = path.join(docsDir, "README.md");
-if (fs.existsSync(docsDir) && fs.existsSync(docsIndex)) {
-  const idx = read(docsIndex);
-  let orphan = 0,
-    phantom = 0;
-  for (const file of walk(docsDir).filter(
-    (f) => path.basename(f) !== "README.md",
-  )) {
-    const r = path.relative(docsDir, file).replaceAll(path.sep, "/");
-    if (!idx.includes(r)) {
-      warn(`Orphaned doc: docs/${r} (not in docs/README.md)`);
-      orphan++;
-    }
-  }
-  for (const m of idx.matchAll(/\]\(\.\/([^)]+\.md)\)/g)) {
-    if (!fs.existsSync(path.join(docsDir, m[1]))) {
-      warn(`Phantom link in docs/README.md: ./${m[1]}`);
-      phantom++;
-    }
-  }
-  if (!orphan && !phantom) pass("Docs index coverage: 0 orphans, 0 phantoms");
-}
+if (fs.existsSync(docsIndex)) {
+  const linked = reachable(docsIndex);
+  for (const file of walk(docsDir))
+    if (!linked.has(file)) warn(`No observed path from docs index: ${rel(file)}`);
+} else if (fs.existsSync(docsDir)) warn("Missing docs/README.md");
 
 console.log("\n--- VALIDATION SUMMARY ---\n");
 console.log(`Warnings: ${warnings}`);

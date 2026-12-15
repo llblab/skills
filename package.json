@@ -25,8 +25,8 @@
     "url": "git+https://github.com/llblab/skills.git"
   },
   "scripts": {
-    "test": "node --test .github/tests/discovery.test.mjs",
-    "validate": "npm test && npm audit --omit=dev && npm pack --dry-run"
+    "test": "node --test .github/tests/discovery.test.mjs && node abcd-context/scripts/_self-test.mjs",
+    "validate": "npm test && node abcd-context/scripts/validate-context.mjs . && npm audit --omit=dev && npm pack --dry-run"
   },
   "files": [
     "abcd-context/",

@@ -7,6 +7,10 @@ Choose one discovery route for the collection:
 
 The adapter offers only collection names not already visible as skills at resource discovery. It does not replace winners or clean up pre-existing collisions. Pi batches concurrent discovery handlers, so simultaneous providers can still collide. The adapter respects CLI `--no-skills`; it cannot infer a host's private SDK settings or static package filters. Use static installation for selective imports and host policy for strict resource exclusion.
 
+## Maintaining this collection
+
+See [project rules](AGENTS.md), [open work](BACKLOG.md) and the [context validator](abcd-context/README.md).
+
 ## Evolving variants
 
 Use [skill-evolution](skill-evolution/SKILL.md) (formerly `agent-bootstrap`) to compare, promote or reconcile authorized copies. Update explicit name filters and invocations on upgrade. Discovery never edits files. Keep host-specific adaptations even when a shared behavior converges.

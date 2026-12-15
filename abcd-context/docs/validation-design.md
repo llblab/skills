@@ -25,14 +25,15 @@ A missing or non-directory root fails before validation.
 3. `Core durable structure — Warning`: Accepts numbered mature-project sections or compact skill-style meta/operating sections.
 4. `Root state split — Warning`: Detects the canonical plan, completed-history surface, delivery history inside the durable file, and obvious backlog/changelog label drift.
 5. `Relative links and anchors — Error`: Validates Markdown links outside fenced code blocks, including heading anchors and GitHub-style line-reference bounds.
-6. `README reachability — Warning`: Finds subtree README files with no inbound Markdown link.
+6. `README reachability — Warning`: Traverses observed Markdown links from the root README, including directory links to README.md. Skipped large sources make reachability partial.
 7. `Meta-protocol presence — Warning`: Checks the durable file for `Meta-Protocol Principles`.
 8. `Bloat signals — Warning`: Reports low information density or sparse structure in the durable file.
 9. `Markdown lists — Error`: Fails blank lines within one continuous list, including multiline and nested items, while ignoring fenced examples and files above the bounded Markdown scan limit.
 10. `Markdown tables — Error/Warning`: Always fails non-compact delimiter rows and warns about table rows longer than 120 characters.
 11. `Freshness — Warning`: Reports durable files older than 30 days.
 12. `Docs directory — Warning`: Checks for `/docs`.
-13. `Docs index coverage — Warning`: Detects docs missing from `docs/README.md` and indexed files that do not exist.
+13. `Local skill references — Error`: For each SKILL.md, follow Markdown links inside its own directory tree to references/**/*.md. Links from outside cannot establish portability. Incomplete scans downgrade missing paths to warnings. This checks navigation, not execution or actual package inclusion.
+14. `Docs index coverage — Warning`: Checks transitive paths from `docs/README.md`, including disconnected cycles. Broken targets use the general link check. Absent docs trees and root changelogs are informational; a present docs tree without an index warns.
 
 ## Severity Contract
 

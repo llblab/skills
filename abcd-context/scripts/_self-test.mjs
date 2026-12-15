@@ -35,7 +35,24 @@ try {
   const adjacent = run([tableRoot]);
   assert(adjacent.status === 1 && adjacent.stdout.includes("Broken link: missing.md"),
     "real links beside code are checked");
-  fs.unlinkSync(sample);
+  fs.writeFileSync(sample, "[Other](other.md)\n");
+  fs.writeFileSync(path.join(tableRoot, "docs/other.md"), "[Back](examples.md)\n");
+  const orphan = "No observed path from docs index: docs/other.md";
+  assert(run([tableRoot]).stdout.includes(orphan), "isolated cycle is reported");
+  fs.appendFileSync(path.join(tableRoot, "docs/README.md"), "\n[Start](examples.md)\n");
+  assert(!run([tableRoot]).stdout.includes(orphan), "transitive path reaches cycle");
+  const owner = path.join(tableRoot, "unit");
+  fs.mkdirSync(path.join(owner, "references"), { recursive: true });
+  const entry = path.join(owner, "SKILL.md");
+  fs.writeFileSync(entry, "[External](../README.md)");
+  fs.writeFileSync(path.join(owner, "references/detail.md"), "# Detail");
+  fs.appendFileSync(path.join(tableRoot, "README.md"), "\n[Shortcut](unit/references/detail.md)");
+  const isolated = run([tableRoot]);
+  assert(isolated.status === 1 && isolated.stdout.includes("No local path from"),
+    "external links cannot supply a standalone skill's references");
+  fs.writeFileSync(entry, "[Guide](guide.md)");
+  fs.writeFileSync(path.join(owner, "guide.md"), "[Detail](references/detail.md)");
+  checkSuccess("local indirect reference", run([tableRoot]));
   const compactTableOutput = run([tableRoot], { withoutRootEnv: true });
   fs.writeFileSync(
     path.join(tableRoot, "docs/table.md"),
