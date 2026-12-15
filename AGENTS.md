@@ -1,0 +1,18 @@
+# Developing the skills collection
+
+Optimize for useful decisions an agent can make, not the number or size of skills. Count the cost of finding, reading, using, verifying and maintaining them. Prefer changes that solve several real tasks without coupling their owners.
+
+## Design
+
+- Give each skill an independently useful promise and a short description that distinguishes it from its nearest alternative. Mark operators that organize other skills with boolean `meta: true` and state their role in the description.
+- Expand coverage where real tasks expose missing expertise. Favor complementary specialists whose outputs unlock decisions for others. Test the joint result without making the combination mandatory.
+- Keep skills portable across hosts. Package local references, scripts and fixtures with their owner. Keep host adapters outside skill directories and repository policy out of portable instructions.
+- Treat instructions as paid context. Measure before cutting; preserve the scenarios behind each safeguard. Move conditional depth behind explicit reading triggers rather than dropping it.
+
+## Working here
+
+Use [skill-evolution](skill-evolution/SKILL.md) for collection changes. Start with a real failure, missed opportunity or successful combination worth repeating. Optional methods such as grow, drying and while-true may help; no external skill or runtime is required to maintain this repository.
+
+Keep collection tooling under `.github/` where practical. For membership changes, check `package.json` files, static discovery, the optional `index.js` adapter and explicit name migrations. Run `npm run validate`; inspect the packed artifact for changed resources. Separate packaging evidence from observed agent behavior. A push to `main` with a version increase triggers publication; require explicit release authorization.
+
+[README.md](README.md) owns installation and usage. Canonical open work: BACKLOG.md
