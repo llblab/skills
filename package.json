@@ -25,8 +25,8 @@
     "url": "git+https://github.com/llblab/skills.git"
   },
   "scripts": {
-    "test": "node --test .github/tests/discovery.test.mjs && node abcd-context/scripts/_self-test.mjs",
-    "validate": "npm test && node abcd-context/scripts/validate-context.mjs . && npm audit --omit=dev && npm pack --dry-run"
+    "test": "node --test .github/tests/boundaries.test.mjs .github/tests/discovery.test.mjs semantic-atlas/scripts/build.test.mjs semantic-atlas/scripts/pages.test.mjs && node abcd-context/scripts/_self-test.mjs",
+    "validate": "npm test && node domain-dag/scripts/validate-domain-dag.mjs --config .github/domain-dag.json && node abcd-context/scripts/validate-context.mjs . && npm audit --omit=dev && npm pack --dry-run"
   },
   "files": [
     "abcd-context/",

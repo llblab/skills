@@ -678,6 +678,7 @@ function validateForbiddenEdges(graph, config, reporter) {
         const toMatches =
           !rule.to ||
           matchesAnyGlob(dep, Array.isArray(rule.to) ? rule.to : [rule.to]);
+        if (rule.crossRootOnly === true && file.split("/")[0] === dep.split("/")[0]) continue;
         if (fromMatches && toMatches)
           violations.push({
             severity: rule.severity ?? "error",

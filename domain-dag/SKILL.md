@@ -208,6 +208,8 @@ Layer rule: lower ranks must not import higher ranks. Same-rank and downward imp
 
 `importAliases` lets the validator resolve local path aliases such as `@/*`, `$lib/*`, or package-internal aliases. Keep aliases project-local; the skill should not assume any particular bundler or language server convention.
 
+Set `crossRootOnly: true` on a `forbiddenEdges` rule to restrict its matches to different first path components relative to the configured project root. Use this for independently shipped top-level directories, not packages nested under a shared prefix. Probe one allowed internal and one forbidden external edge before relying on it.
+
 Glob support is intentionally small and portable: `*`, `**`, and `?` are supported, but brace expansion such as `src/{a,b}/**` is not. Use multiple explicit glob entries or rules instead; the validator warns when configured globs contain unsupported braces.
 
 `surfaceRules` are intentionally generic: by default they count unique regex matches in selected files, and with `metric: "lines"` they count file lines. Use them for local pressure signals such as too many callback props, too many exported commands, broad adapter methods, oversized widgets/modules, or other project-specific interface smells. Keep them warnings unless the signal is proven noise-free.

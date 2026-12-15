@@ -1,0 +1,7 @@
+{
+  "sourceRoots": ["."],
+  "requireHeaders": false,
+  "excludePatterns": ["**/*.test.mjs", ".github/**", "**/example/**", "**/fixtures/**"],
+  "forbiddenEdges": [{"from": "index.js", "to": "*/**", "message": "Discovery must not load skill implementations"},
+    {"from": "*/**", "to": "*/**", "crossRootOnly": true, "message": "Keep skill packages independent"}]
+}
