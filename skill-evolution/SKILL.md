@@ -61,6 +61,16 @@ Use these questions:
 
 Look for overlapping decisions, complementary expertise, reusable outputs, redundant execution, missing interfaces, uncovered requirements, and promising combinations. Expand inspection only as the decision requires. The map is an analytical aid, not a runtime dependency.
 
+### Collection decisions
+
+For broad improvement requests, sample real tasks before ranking skills. Trace each task to the first unsupported decision. If explicit invocation succeeds where ordinary use fails, investigate selection before adding expertise. If each participant succeeds alone, test the handoff before changing either domain. Prioritize a recurring blocker shared by several tasks over speculative coverage; size alone is not evidence of waste.
+
+- **Split** only when each resulting promise has independent callers, completion criteria and a useful standalone result. Otherwise move conditional detail into a local reference.
+- **Merge** only when the same evidence drives the same decision under compatible permissions. Shared vocabulary is insufficient: a reviewer may diagnose a defect without authority to fix it.
+- **Retire** only after mapping surviving callers, aliases and protected scenarios to a verified replacement or explicitly approved removal. Check packaged discovery as well as source paths.
+
+Compare the smallest alternative against leaving the collection unchanged. Replay both the motivating task and a neighboring task that should remain unaffected. If the evidence cannot distinguish alternatives, name the deciding probe rather than reorganizing.
+
 ## Unit of Change: Falsifiable Hypothesis
 
 Before revising, fix:
