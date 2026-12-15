@@ -33,6 +33,17 @@ try {
   checkSuccess("literal link examples", run([tableRoot]));
   fs.appendFileSync(sample, "After `code` [real](missing.md)\n");
   const adjacent = run([tableRoot]);
+  const bounded = run([tableRoot, "--limit=1"]);
+  assert(bounded.status === 1 && /^ERROR Broken link: missing.md.*\nABCD FAIL errors=1 /.test(bounded.stdout),
+    "compact output prioritizes failures over earlier warnings");
+  const totals = run(["--limit=0", tableRoot]);
+  assert(totals.status === adjacent.status && totals.stdout.trim().split("\n").length === 1 &&
+    totals.stdout.includes("warnings=" + adjacent.stdout.match(/Warnings: (\d+)/)[1]),
+    "totals preserve status and counts");
+  for (const bad of ["-1", "101", "1.5", ""])
+    assert(run(["--limit=" + bad]).status === 1, "invalid limit " + bad);
+  const clean = run([fixtureRoot, "--limit=0"]);
+  assert(clean.status === 0 && clean.stdout.startsWith("ABCD PASS errors=0"), "compact success");
   assert(adjacent.status === 1 && adjacent.stdout.includes("Broken link: missing.md"),
     "real links beside code are checked");
   fs.writeFileSync(sample, "[Other](other.md)\n");

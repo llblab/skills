@@ -1,0 +1,5 @@
+{
+  "description": "Check project context and return at most five findings, errors first, plus totals.",
+  "args": ["path:path=."],
+  "template": "{skill_dir}/scripts/validate-context.mjs {path} --limit=5"
+}

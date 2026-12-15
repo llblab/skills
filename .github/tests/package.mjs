@@ -11,7 +11,9 @@ try {
   const [pack] = JSON.parse(execFileSync(process.execPath, [process.env.npm_execpath, 'pack', '--json', '--pack-destination', temp], { encoding: 'utf8' }));
   execFileSync('tar', ['-xzf', join(temp, pack.filename), '-C', temp]);
   const root = join(temp, 'package');
-  const { default: register } = await import(pathToFileURL(join(root, 'index.js')));
+  const { default: register } = await import(pathToFileURL(join(root, 'p-extension.js')));
+  const legacy = await import(pathToFileURL(join(root, 'index.js')));
+  assert.equal(legacy.default, register, 'legacy extension path remains usable');
   let paths;
   register({ getCommands: () => [], on: (_, discover) => { paths = discover().skillPaths; } });
   const skills = JSON.parse(readFileSync('package.json')).files.filter(p => p.endsWith('/'));

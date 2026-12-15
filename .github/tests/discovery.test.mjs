@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { basename, dirname } from 'node:path';
 import { readdirSync, existsSync, readFileSync } from 'node:fs';
-import register from '../../index.js';
+import register from '../../p-extension.js';
 
 test('discovery fills only unoccupied skill names and rechecks every hook', () => {
   const commands = [{ source: 'prompt', name: 'skill:skill-evolution' }];

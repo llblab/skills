@@ -98,6 +98,8 @@ Useful environment controls:
 
 Exit `0` means no errors; warnings may still require judgment. Exit `1` means validation errors or invalid invocation. Validator design and check semantics live in [`docs/validation-design.md`](./docs/validation-design.md).
 
+For a bounded first pass add `--limit=5` or use the `abcd-context/triage` Recipe with pi-actors. Use `--limit=0` for totals only. If findings are omitted, truncated or scanning is partial, inspect the relevant full diagnostics before certifying a repair. A limit changes reporting, never validation.
+
 With pi-actors, run the bundled Recipe via `actors_spawn recipe=abcd-context/validate-context values={"path":"/path/to/project"}`. To install a persistent shortcut when requested, check existing tools first, then use `actors_tool_register name=abcd_context_validate from=abcd-context/validate-context`. Check `callable_now` before invoking; registration does not run validation. If inactive, diagnose activation instead of overwriting. The optional path defaults to the current directory.
 
 ## Completion Check

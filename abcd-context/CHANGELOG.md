@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.0
+
+- `Bounded diagnostics`: Use `--limit=N` for error-first findings and totals without changing checks or exit status. The optional `triage` Recipe shows five findings.
+
 ## 1.14.1
 
 - `Contiguous Markdown Lists`: The validator now rejects blank lines inside continuous lists, including multiline and nested item boundaries, while ignoring fenced examples and bounded large-reference scans. Impact: list items remain structural peers instead of being formatted as separate paragraphs.

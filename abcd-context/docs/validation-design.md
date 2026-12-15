@@ -88,7 +88,7 @@ LaTeX is allowed and is not validated.
 
 ## Human-Readable Output
 
-Validation prints each check and a summary by default. `NO_COLOR=1` disables ANSI color for CI or captured logs. There is no JSON output mode.
+Validation prints each check and a summary by default. `NO_COLOR=1` disables ANSI color for CI or captured logs. There is no JSON output mode. `--limit=N` (0–100) emits at most N single-line findings, errors before warnings, then a plain summary with total errors, warnings, omitted count and link scan status. Finding text is capped at 240 UTF-16 units. Zero prints only the summary. Skipped oversized sources mark links partial. Invocation errors still go to stderr.
 
 ## Regression Contract
 

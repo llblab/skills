@@ -4,14 +4,16 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
-let explicitRoot;
+let explicitRoot, limit;
+const findings = { fail: [], warn: [] };
 const args = process.argv.slice(2);
 for (let index = 0; index < args.length; index += 1) {
   const arg = args[index];
   if (arg === "--help" || arg === "-h") {
     console.log(
       [
-        "Usage: validate-context.mjs [project-root]",
+        "Usage: validate-context.mjs [project-root] [--limit=N]",
+        "Show up to N findings (0–100), errors first, plus totals. Always run all checks.",
         "",
         "Validates the current directory by default, VALIDATE_CONTEXT_ROOT when set,",
         "or the explicit project-root argument when provided.",
@@ -21,6 +23,14 @@ for (let index = 0; index < args.length; index += 1) {
       ].join("\n"),
     );
     process.exit(0);
+  }
+  if (arg.startsWith("--limit=")) {
+    if (limit !== undefined || !/^--limit=(?:0|[1-9][0-9]?|100)$/.test(arg)) {
+      console.error("ERROR: specify --limit=0..100 exactly once");
+      process.exit(1);
+    }
+    limit = Number(arg.slice(8));
+    continue;
   }
   if (arg.startsWith("--")) {
     console.error(`ERROR: Unknown option: ${arg}`);
@@ -107,6 +117,15 @@ const colors = noColor
 function add(level, msg) {
   if (level === "warn") warnings++;
   if (level === "fail") errors++;
+  if (limit !== undefined) {
+    const bucket = findings[level];
+    if (bucket && bucket.length < limit) {
+      const line = msg.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g, " ");
+      bucket.push((level === "fail" ? "ERROR " : "WARN ") +
+        (line.length > 240 ? line.slice(0, 239) + "…" : line));
+    }
+    return;
+  }
   const tag =
     level === "pass"
       ? `${colors.g}[PASS]${colors.n}`
@@ -121,7 +140,7 @@ const pass = (msg) => add("pass", msg);
 const warn = (msg) => add("warn", msg);
 const fail = (msg) => add("fail", msg);
 const info = (msg) => add("info", msg);
-const progress = (msg) => console.log(msg);
+const progress = (msg) => { if (limit === undefined) console.log(msg); };
 
 function exists(rel) {
   return fs.existsSync(path.join(root, rel));
@@ -579,15 +598,22 @@ if (fs.existsSync(docsIndex)) {
     if (!linked.has(file)) warn(`No observed path from docs index: ${rel(file)}`);
 } else if (fs.existsSync(docsDir)) warn("Missing docs/README.md");
 
-console.log("\n--- VALIDATION SUMMARY ---\n");
-console.log(`Warnings: ${warnings}`);
-console.log(`Errors: ${errors}\n`);
-if (!errors)
-  console.log(
-    `${colors.g}✓ Context validation PASSED${colors.n}`,
-  );
-else
-  console.log(
-    `${colors.r}✗ Context validation FAILED${colors.n}\nManual intervention required`,
-  );
-process.exit(errors > 0 ? 1 : 0);
+if (limit !== undefined) {
+  const shown = [...findings.fail, ...findings.warn].slice(0, limit);
+  for (const line of shown) console.log(line);
+  console.log(`ABCD ${errors ? "FAIL" : "PASS"} errors=${errors} warnings=${warnings} omitted=${errors + warnings - shown.length} links=${incomplete ? "partial" : "scanned"}`);
+  process.exitCode = errors ? 1 : 0;
+} else {
+  console.log("\n--- VALIDATION SUMMARY ---\n");
+  console.log(`Warnings: ${warnings}`);
+  console.log(`Errors: ${errors}\n`);
+  if (!errors)
+    console.log(
+      `${colors.g}✓ Context validation PASSED${colors.n}`,
+    );
+  else
+    console.log(
+      `${colors.r}✗ Context validation FAILED${colors.n}\nManual intervention required`,
+    );
+  process.exit(errors > 0 ? 1 : 0);
+}
