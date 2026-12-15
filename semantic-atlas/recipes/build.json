@@ -1,0 +1,7 @@
+{
+  "description": "Build a trusted Atlas project, writing its generated index.html.",
+  "args": [
+    "dir:path"
+  ],
+  "template": "{skill_dir}/scripts/atlas.mjs build {dir} --strict"
+}

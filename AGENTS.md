@@ -9,6 +9,15 @@ Optimize for useful decisions an agent can make, not the number or size of skill
 - Keep skills portable across hosts. Package local references, scripts and fixtures with their owner. Keep host adapters outside skill directories and repository policy out of portable instructions.
 - Treat instructions as paid context. Measure before cutting; preserve the scenarios behind each safeguard. Move conditional depth behind explicit reading triggers rather than dropping it.
 
+## Standalone skills, installable capabilities
+
+pi-actors is the reference runtime for installing executable capabilities as tools, not a dependency of the skills. Preserve standalone commands and their prerequisites. Never require a tool installation to read a skill.
+
+- For each useful public operation with a stable command contract, ship a local Recipe in the owning skill’s `recipes/`. Do not wrap private helpers, tests or judgment-only instructions.
+- In that skill’s SKILL.md, name the Recipe, explain when to use it and how to install it, and disclose material side effects. Keep argument defaults in the Recipe. Specialize via `from`; compose through named imports, not copied commands.
+- Separate discovery, registration, activation and execution. Respect host policy and existing tools. Verify `callable_now`; installation does not authorize execution.
+- Check packed resources without pi-actors. Test runtime resolution, invocation and composition separately with safe inputs. Report untested paths explicitly.
+
 ## Working here
 
 Use [skill-evolution](skill-evolution/SKILL.md) for collection changes. Start with a real failure, missed opportunity or successful combination worth repeating. Optional methods such as grow, drying and while-true may help; no external skill or runtime is required to maintain this repository.

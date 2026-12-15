@@ -5,6 +5,8 @@ description: "Guide and audit module ownership and dependency direction: acyclic
 
 # Domain DAG
 
+Optional pi-actors integration: run `actors_spawn recipe=domain-dag/validate-domain-dag` with the appropriate `values`, or install with `actors_tool_register name=domain_dag_validate from=domain-dag/validate-domain-dag`. Reuse existing tools; check `callable_now` before invocation. Use `root` for the project to inspect. For explicit configuration flags use the standalone CLI.
+
 Maintain an acyclic graph of cohesive responsibility modules. Each durable module names what it owns, excludes, may depend on, and where live composition belongs. The graph is independent of stack and folder style.
 
 ## Core Model
@@ -132,7 +134,7 @@ bash "${SKILL_DIR}/scripts/validate-domain-dag.sh" --root .
 Useful flags:
 
 - `--root <path>` — project root; defaults to the current directory
-- `--config <path>` — JSON config; defaults to `domain-dag.json`, then `.domain-dag.json`
+- `--config <path>` — JSON config; defaults to `domain-dag.json`, then `.domain-dag.json`, then `.github/domain-dag.json`
 - `--strict` — treat warnings as failures
 - `--json` — machine-readable output
 

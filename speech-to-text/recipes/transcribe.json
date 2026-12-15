@@ -1,5 +1,5 @@
 {
-  "description": "Transcribe an audio file through OpenAI, Groq, Mistral, or Gemini STT (with optional fallback).",
+  "description": "Transcribe an audio file locally with whisper-cli or through OpenAI, Groq, Mistral, Gemini, xAI or ElevenLabs STT (with optional fallback).",
   "args": [
     "file:path",
     "provider:string=auto",

@@ -75,7 +75,7 @@ const DEFAULT_CONFIG = {
   layers: [],
   surfaceRules: [],
 };
-const DEFAULT_CONFIG_NAMES = ["domain-dag.json", ".domain-dag.json"];
+const DEFAULT_CONFIG_NAMES = ["domain-dag.json", ".domain-dag.json", ".github/domain-dag.json"];
 const MAX_LISTED_ITEMS = 30;
 
 function toPosixPath(path) {

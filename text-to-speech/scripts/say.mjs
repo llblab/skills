@@ -1,15 +1,19 @@
 #!/usr/bin/env node
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { realpathSync } from "node:fs";
+import { accessSync, constants, statSync, realpathSync } from "node:fs";
 import { mkdtemp, readFile, rm, stat, unlink, writeFile } from "node:fs/promises";
 import { platform, tmpdir } from "node:os";
-import { join } from "node:path";
+import { delimiter, join } from "node:path";
 import { argv, env, stderr, stdin, stdout } from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // --- Constants ---
 
+const LOCAL = { id: "local" };
+const XAI = { id: "xai", envVar: "XAI_API_KEY", defaultVoice: "eve" };
+const ELEVEN = { id: "elevenlabs", envVar: "ELEVENLABS_API_KEY", defaultModel: "eleven_multilingual_v2" };
+const OPENAI = { id: "openai", envVar: "OPENAI_API_KEY", defaultModel: "gpt-4o-mini-tts", defaultVoice: "alloy" };
 const PROVIDER = {
   id: "gemini",
   label: "Gemini",
@@ -49,12 +53,17 @@ const PLAYBACK_CANDIDATES = [
 function usage() {
   return [
     "Usage:",
+    "  say.sh --doctor   Inspect local prerequisites only; no provider requests",
     "  say.sh <text> --output <file.wav|-> [--voice VOICE] [--instructions STYLE] [--model MODEL]",
     "  say.sh (--text <text> | --file <path|->) [options]   # omit --output to play locally",
     "  say.sh --list-voices",
     "",
     `Provider: ${PROVIDER.label} (${PROVIDER.defaultModel}), key: ${PROVIDER.envVar}, default voice: ${PROVIDER.defaultVoice}.`,
-    "Output: 24 kHz mono 16-bit WAV. Requires Node.js 18+ and an exported " + PROVIDER.envVar + ".",
+    "Local: --provider local --voice ru (eSpeak NG and ffmpeg).",
+    "xAI: --provider xai --voice eve (XAI_API_KEY).",
+    "ElevenLabs: --provider elevenlabs --voice VOICE_ID (ELEVENLABS_API_KEY).",
+    "Use --provider openai for gpt-4o-mini-tts (OPENAI_API_KEY, alloy). auto uses Gemini only.",
+    "Output: 24 kHz mono 16-bit WAV. Requires Node.js 18+.",
   ].join("\n");
 }
 
@@ -182,7 +191,11 @@ function parseArgs(args) {
 function resolveProvider(spec = "auto") {
   const normalized = String(spec).trim().toLowerCase();
   if (!normalized || normalized === "auto" || normalized === PROVIDER.id) return PROVIDER;
-  throw new Error(`Unknown provider: ${spec} (only ${PROVIDER.id} is available)`);
+  if (normalized === LOCAL.id) return LOCAL;
+  if (normalized === XAI.id) return XAI;
+  if (normalized === ELEVEN.id) return ELEVEN;
+  if (normalized === OPENAI.id) return OPENAI;
+  throw new Error(`Unknown provider: ${spec} (expected auto, local, gemini, elevenlabs, xai or openai)`);
 }
 
 // --- Audio ---
@@ -320,11 +333,64 @@ async function synthesizeGemini(text, options, key) {
   return buffer;
 }
 
+function localCommand(command, args, input) {
+  const run = spawnSync(command, args, { input, timeout: TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024 });
+  if (run.error?.code === "ENOENT") throw new Error("Local engine missing: " + command);
+  if (run.error || run.status !== 0 || !run.stdout.length) throw new Error(command + " failed or produced no output");
+  return run.stdout;
+}
+
 async function synthesize(text, options, processEnv = env) {
   const config = resolveProvider(options.provider);
+  if (config === LOCAL) {
+    if (options.model || options.instructions) throw new Error("Local eSpeak NG accepts --voice, not --model or --instructions");
+    const wav = localCommand("espeak-ng", ["--stdin", "--stdout", "-v", options.voice || "ru"], text);
+    const pcm = localCommand("ffmpeg", ["-v", "error", "-protocol_whitelist", "pipe", "-f", "wav", "-i", "pipe:0", "-ar", "24000", "-ac", "1", "-f", "s16le", "pipe:1"], wav);
+    return pcmToWav(pcm);
+  }
   const key = processEnv[config.envVar]?.trim();
   if (!key) throw new Error(`${config.envVar} is required`);
-  return synthesizeGemini(text, options, key);
+  if (config === PROVIDER) return synthesizeGemini(text, options, key);
+  const model = options.model || config.defaultModel;
+  const instructions = options.instructions?.trim();
+  if (config === XAI) {
+    if (instructions || options.model) throw new Error("xAI adapter accepts --voice, not --model or --instructions");
+    const response = await fetch("https://api.x.ai/v1/tts", {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({ text, voice_id: options.voice || config.defaultVoice, language: "auto",
+        output_format: { codec: "pcm", sample_rate: 24000 } }),
+    });
+    return readPcm(response, "xAI");
+  }
+  if (config === ELEVEN) {
+    if (!/^[\w-]+$/.test(options.voice || "")) throw new Error("ElevenLabs requires --voice VOICE_ID");
+    if (instructions) throw new Error("ElevenLabs adapter does not support --instructions");
+    const response = await fetch("https://api.elevenlabs.io/v1/text-to-speech/" + options.voice + "?output_format=pcm_24000", {
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { "xi-api-key": key, "Content-Type": "application/json" },
+      body: JSON.stringify({ text, model_id: model }),
+    });
+    return readPcm(response, "ElevenLabs");
+  }
+  if (instructions && /^tts-1(-hd)?$/.test(model)) throw new Error("tts-1 models do not support instructions");
+  const response = await fetch("https://api.openai.com/v1/audio/speech", {
+    method: "POST", redirect: "error", signal: AbortSignal.timeout(TIMEOUT_MS),
+    headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+    body: JSON.stringify({ model, input: text, voice: options.voice || config.defaultVoice,
+      response_format: "pcm", instructions: instructions || undefined }),
+  });
+  return readPcm(response, "OpenAI");
+}
+
+async function readPcm(response, provider) {
+  if (!response.ok) throw new Error(provider + " API HTTP " + response.status);
+  const mime = response.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (!["audio/pcm", "audio/raw", "application/octet-stream"].includes(mime))
+    throw new Error(provider + " returned unexpected audio type");
+  const pcm = Buffer.from(await response.arrayBuffer());
+  if (!pcm.length || isRiffWav(pcm)) throw new Error("Expected raw PCM from " + provider);
+  return pcmToWav(pcm);
 }
 
 // --- Voices ---
@@ -448,8 +514,12 @@ async function readInputText(options) {
 }
 
 function redactSecrets(message, processEnv = env) {
-  const key = processEnv[PROVIDER.envVar]?.trim();
-  return key ? String(message ?? "").replaceAll(key, "[redacted]") : String(message ?? "");
+  let result = String(message ?? "");
+  for (const provider of [PROVIDER, OPENAI, ELEVEN, XAI]) {
+    const key = processEnv[provider.envVar]?.trim();
+    if (key) result = result.replaceAll(key, "[redacted]");
+  }
+  return result;
 }
 
 function isDirectCliEntrypoint(metaUrl, entryPath) {
@@ -463,14 +533,44 @@ function isDirectCliEntrypoint(metaUrl, entryPath) {
 
 // --- Entrypoint ---
 
+function available(file, mode) {
+  try {
+    accessSync(file, mode);
+    return statSync(file).isFile();
+  } catch { return false; }
+}
+
+function doctor() {
+  const keys = [PROVIDER, OPENAI, ELEVEN, XAI].map(p => p.envVar);
+  for (const key of keys) console.log(key, env[key]?.trim() ? "configured" : "missing");
+  for (const engine of ["espeak-ng", "ffmpeg"]) {
+    const binary = process.platform === "win32" ? engine + ".exe" : engine;
+    const found = (env.PATH || "").split(delimiter).some(dir => dir && available(join(dir, binary), constants.X_OK));
+    console.log(engine, found ? "found" : "missing");
+  }
+  console.log("Inventory only; credentials, quota and engine behavior not tested.");
+}
+
 async function main() {
+  if (argv.length === 3 && argv[2] === "--doctor") return doctor();
   const options = parseArgs(argv.slice(2));
   if (options.help) {
     stdout.write(`${usage()}\n`);
     return;
   }
   if (options.listVoices) {
-    const voices = await listVoices(env[PROVIDER.envVar]?.trim());
+    if (resolveProvider(options.provider) === LOCAL) {
+      stdout.write(localCommand("espeak-ng", ["--voices"], ""));
+      return;
+    }
+    if (resolveProvider(options.provider) === XAI) {
+      console.log(XAI.defaultVoice);
+      return;
+    }
+    if (resolveProvider(options.provider) === ELEVEN) throw new Error("Select an available voice ID in your ElevenLabs account");
+    const voices = resolveProvider(options.provider) === OPENAI
+      ? ["alloy", "coral", "nova", "onyx", "sage", "shimmer"]
+      : await listVoices(env[PROVIDER.envVar]?.trim());
     stdout.write(
       `${typeof voices[0] === "string" ? voices.join("\n") : JSON.stringify(voices, null, 2)}\n`,
     );

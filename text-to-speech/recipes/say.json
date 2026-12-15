@@ -1,8 +1,9 @@
 {
-  "description": "Synthesize speech from text with Gemini TTS.",
+  "description": "Synthesize speech from text locally with eSpeak NG or through Gemini, OpenAI, xAI or ElevenLabs. Plays audio locally.",
   "args": [
     "text:string",
-    "voice:string=default"
+    "voice:string=default",
+    "provider:string=gemini"
   ],
-  "template": "{skill_dir}/scripts/say.sh --text {text} --voice {voice}"
+  "template": "{skill_dir}/scripts/say.sh --text {text} --voice {voice} --provider={provider}"
 }

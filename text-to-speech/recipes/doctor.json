@@ -1,0 +1,5 @@
+{
+  "description": "Inspect text-to-speech prerequisites without contacting providers or printing secrets.",
+  "args": [],
+  "template": "{skill_dir}/scripts/say.mjs --doctor"
+}

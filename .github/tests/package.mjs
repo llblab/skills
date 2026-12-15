@@ -1,20 +1,23 @@
 // Verify the published layout without running arbitrary Recipe commands.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { mkdirSync, writeFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { checkRecipes } from './recipes.mjs';
 const temp = mkdtempSync(join(tmpdir(), 'skills pack '));
 try {
   const [pack] = JSON.parse(execFileSync(process.execPath, [process.env.npm_execpath, 'pack', '--json', '--pack-destination', temp], { encoding: 'utf8' }));
   execFileSync('tar', ['-xzf', join(temp, pack.filename), '-C', temp]);
   const root = join(temp, 'package');
   const manifest = JSON.parse(readFileSync(join(root, 'package.json')));
-  assert.equal(manifest.main, './pi-extension.js');
+  assert.equal(manifest.main, undefined);
+  const adapter = manifest.exports['./pi-extension'];
+  assert.equal(adapter, './pi-extension.js');
   assert.deepEqual(pack.files.map(f => f.path).filter(p => /^[^/]+\.js$/.test(p)), ['pi-extension.js']);
-  const { default: register } = await import(pathToFileURL(join(root, manifest.main)));
+  const { default: register } = await import(pathToFileURL(join(root, adapter)));
   let paths;
   register({ getCommands: () => [], on: (_, discover) => { paths = discover().skillPaths; } });
   const skills = JSON.parse(readFileSync('package.json')).files.filter(p => p.endsWith('/'));
@@ -24,7 +27,7 @@ try {
   mkdirSync(cwd);
   writeFileSync(join(cwd, 'package.json'), '{"private":true}');
   execFileSync(process.execPath, [process.env.npm_execpath, 'install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', join(temp, pack.filename)], { cwd });
-  execFileSync(process.execPath, ['--input-type=module', '-e', "import extension from '@llblab/skills'; if (typeof extension !== 'function') process.exit(1)"], { cwd });
+  execFileSync(process.execPath, ['--input-type=module', '-e', "import extension from '@llblab/skills/pi-extension'; import assert from 'node:assert/strict'; assert.equal(typeof extension, 'function'); await assert.rejects(import('@llblab/skills'), {code:'ERR_PACKAGE_PATH_NOT_EXPORTED'})"], { cwd });
   const run = (name, ...args) => execFileSync(join(cwd, 'node_modules/.bin', name), args, { cwd, encoding: 'utf8' });
   assert.match(run('abcd-context', join(root, 'abcd-context/fixtures/abcd-project'), '--limit=0'), /^ABCD PASS errors=0/);
   writeFileSync(join(cwd, 'index.js'), 'export const value = 1;');
@@ -33,18 +36,16 @@ try {
   for (const skill of skills) {
     const tracked = execFileSync("git", ["ls-files", "-z", "--", skill], { encoding: "utf8" });
     for (const source of tracked.split("\0").filter(Boolean)) {
-      const file = source.slice(skill.length);
-      if (!statSync(source).isFile()) continue;
-      const packed = join(root, source);
-      assert.ok(readFileSync(source).equals(readFileSync(packed)), source);
-      if (!/^recipes[/\\].+\.json$/.test(file)) continue;
-      const { template } = JSON.parse(readFileSync(packed));
-      const script = /^\{skill_dir\}\/(scripts\/[\w.-]+)(?:\s|$)/.exec(template)?.[1];
-      assert.ok(script, `Review new Recipe format: ${source}`);
-      const target = statSync(join(root, skill, script));
-      assert.ok(target.isFile() && (target.mode & 0o100), source);
-      recipes++;
+      assert.ok(readFileSync(source).equals(readFileSync(join(root, source))), source);
     }
+    const entries = new Map();
+    const prefix = skill + 'recipes/';
+    for (const { path } of pack.files) {
+      if (!path.startsWith(prefix) || !path.endsWith('.json')) continue;
+      entries.set(skill + path.slice(prefix.length, -5), JSON.parse(readFileSync(join(root, path))));
+    }
+    checkRecipes(root, skill.slice(0, -1), readFileSync(join(root, skill, 'SKILL.md'), 'utf8'), entries);
+    recipes += entries.size;
   }
   console.log(`Packed discovery: ${paths.length} skills, ${recipes} executable Recipe entrypoints, ${pack.files.length} files`);
 } finally {

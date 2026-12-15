@@ -15,6 +15,8 @@ Inspect evidence, not just descriptions. Distinguish implemented, tested, releas
 
 ## Files only
 
+Optional pi-actors Recipes: use `semantic-atlas/check` for strict validation, `semantic-atlas/inspect` for graph inspection or `semantic-atlas/build` for an authorized strict build that writes index.html. Supply the project directory as `dir`. Install via `actors_tool_register name=semantic_atlas_check from=semantic-atlas/check` (substitute the operation in both names). Reuse existing tools and verify `callable_now` before invocation.
+
 Use Node.js 22+ offline, no install. Below, `atlas` means `node "<this skill directory>/scripts/atlas.mjs"`. Work in a separate project. Read only the CLI topic you need:
 
 - New atlas: `atlas help author` shows the entire minimal source. Write it directly or use `atlas init DIR [--lang ru]` and replace starter copy. Name sections and concepts `id.lang.md` (e.g. `build.en.md`). List sections relative to the index. Keep local files beside each node; reserve `assets/` for shared resources. Choose roles and meanings; colors, menu, glossary and return links are generated.

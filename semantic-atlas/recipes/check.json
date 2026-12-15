@@ -1,0 +1,7 @@
+{
+  "description": "Strictly validate an Atlas project without writing HTML.",
+  "args": [
+    "dir:path"
+  ],
+  "template": "{skill_dir}/scripts/atlas.mjs check {dir} --strict"
+}

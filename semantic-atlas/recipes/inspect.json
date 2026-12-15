@@ -1,0 +1,7 @@
+{
+  "description": "Inspect an Atlas project graph without writing files.",
+  "args": [
+    "dir:path"
+  ],
+  "template": "{skill_dir}/scripts/atlas.mjs inspect {dir}"
+}

@@ -1,13 +1,16 @@
 #!/usr/bin/env node
-import { realpathSync } from "node:fs";
+import { accessSync, constants, statSync, realpathSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
-import { basename, extname } from "node:path";
+import { spawnSync } from "node:child_process";
+import { delimiter, join, resolve, basename, extname } from "node:path";
 import { argv, env, stderr, stdout } from "node:process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // --- Constants ---
 
 const PROVIDERS = {
+  xai: { label: "xAI", envVar: "XAI_API_KEY", defaultModel: "grok-voice-transcribe-2.0", endpoint: "https://api.x.ai/v1/stt" },
+  elevenlabs: { label: "ElevenLabs", envVar: "ELEVENLABS_API_KEY", defaultModel: "scribe_v2", endpoint: "https://api.elevenlabs.io/v1/speech-to-text" },
   gemini: {
     label: "Gemini",
     envVar: "GEMINI_API_KEY",
@@ -77,7 +80,8 @@ const TIMEOUT_MS = 180_000;
 function usage() {
   return [
     "Usage:",
-    "  transcribe.sh <audio-file> [--provider auto|openai|groq|mistral|gemini|p1,p2] [--lang ru] [--model MODEL] [--prompt TEXT] [--diarize] [--json]",
+    "  transcribe.sh --doctor   Inspect local prerequisites only; no provider requests",
+    "  transcribe.sh <audio-file> [--provider auto|openai|groq|mistral|gemini|elevenlabs|xai|local|p1,p2] [--lang ru] [--model MODEL] [--prompt TEXT] [--diarize] [--json]",
     "  transcribe.sh --file <audio-file> [options]",
     "",
     "Providers (auto discovers available keys and tries them in random order with fallback):",
@@ -86,6 +90,8 @@ function usage() {
     "  mistral  MISTRAL_API_KEY  default: voxtral-mini-latest",
     "  gemini   GEMINI_API_KEY   default: gemini-transcribe-1",
     "",
+    "Explicit only: xai (XAI_API_KEY), elevenlabs (ELEVENLABS_API_KEY, scribe_v2) or local (whisper-cli, WHISPER_MODEL).",
+    "Local cannot be combined with cloud providers.",
     "A single explicit --provider pins that provider without fallback.",
     "Outputs only transcription text (or JSON with --json) on stdout.",
   ].join("\n");
@@ -100,12 +106,13 @@ function parseBooleanValue(flag, value) {
 function parseProviderSpec(spec, label = "provider") {
   const normalized = spec.trim().toLowerCase();
   if (!normalized || normalized === "auto") return "auto";
+  if (normalized === "local") return ["local"]; // Never mix local audio with cloud fallback.
   const parts = normalized.split(",").map((part) => part.trim());
   const seen = new Set();
   const list = [];
   for (const part of parts) {
     if (!part || !Object.hasOwn(PROVIDERS, part)) {
-      throw new Error(`Invalid ${label}: ${spec} (expected auto, openai, groq, mistral, gemini, or a comma-separated list)`);
+      throw new Error(`Invalid ${label}: ${spec} (expected auto, openai, groq, mistral, gemini, elevenlabs, xai, local alone, or a comma-separated cloud list)`);
     }
     if (!seen.has(part)) {
       seen.add(part);
@@ -258,7 +265,7 @@ function resolveProviders(options, processEnv = env, random = Math.random) {
     throw new Error("Specify --provider when using a custom --model with multiple API keys");
   }
   if (configured.length > 0) return shuffle(configured, random);
-  throw new Error("No STT provider API key found. Set OPENAI_API_KEY, GROQ_API_KEY, MISTRAL_API_KEY, or GEMINI_API_KEY.");
+  throw new Error("No automatic STT provider configured. Use --provider local, --provider xai or --provider elevenlabs explicitly, or enable auto. Set OPENAI_API_KEY, GROQ_API_KEY, MISTRAL_API_KEY, or GEMINI_API_KEY.");
 }
 
 // --- Formatting & Validation ---
@@ -549,6 +556,24 @@ async function transcribeWithProvider(provider, options, audio, processEnv) {
   const config = PROVIDERS[provider];
   const key = processEnv[config.envVar]?.trim();
   if (!key) throw new Error(`${config.envVar} is required`);
+  if (provider === "elevenlabs" || provider === "xai") {
+    const xai = provider === "xai";
+    if (options.prompt || options.diarize || options.languages.length > 1)
+      throw new Error(config.label + " adapter accepts one language and no prompt or diarization");
+    const form = new FormData();
+    form.set("file", new Blob([audio], { type: guessMimeType(options.file) }), basename(options.file));
+    form.set(xai ? "model" : "model_id", options.model || config.defaultModel);
+    const [language] = toIso6391Languages(options.languages, config.label);
+    if (language) form.set(xai ? "language" : "language_code", language);
+    const response = await fetch(config.endpoint, {
+      method: "POST", redirect: "error", headers: xai ? { Authorization: "Bearer " + key } : { "xi-api-key": key },
+      body: form, signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!response.ok) throw new Error(config.label + " API HTTP " + response.status);
+    const result = await response.json();
+    if (typeof result?.text !== "string") throw new Error(config.label + " returned no transcript");
+    return options.json ? JSON.stringify(result, null, 2) : result.text;
+  }
   if (provider === "openai") return transcribeOpenAI(options, audio, key);
   if (provider === "groq") return transcribeGroq(options, audio, key);
   if (provider === "mistral") return transcribeMistral(options, audio, key);
@@ -557,6 +582,22 @@ async function transcribeWithProvider(provider, options, audio, processEnv) {
 
 async function transcribe(options, processEnv = env, warn = (line) => stderr.write(`${line}\n`)) {
   const providers = resolveProviders(options, processEnv);
+  if (providers[0] === "local") {
+    if (options.json || options.diarize || options.prompt || options.languages.length > 1)
+      throw new Error("Local whisper-cli supports plain transcription and one language only");
+    const model = options.model || processEnv.WHISPER_MODEL;
+    if (!model || !(await stat(model).catch(() => null))?.isFile())
+      throw new Error("Local model missing: set WHISPER_MODEL or --model to a whisper.cpp model file");
+    const file = resolve(options.file);
+    if (!(await stat(file)).isFile()) throw new Error("Expected a local audio file");
+    const [language] = toIso6391Languages(options.languages, "whisper-cli");
+    const run = spawnSync("whisper-cli", ["-m", resolve(model), "-f", file, "-l", language || "auto", "-nt", "-np"], {
+      encoding: "utf8", timeout: TIMEOUT_MS, maxBuffer: 8 * 1024 * 1024,
+    });
+    if (run.error?.code === "ENOENT") throw new Error("Local engine missing: install whisper-cli");
+    if (run.error || run.status !== 0) throw new Error("Local whisper-cli failed; check model and audio format");
+    return run.stdout.trim();
+  }
   const audio = await readAudioFile(options.file);
   const failures = [];
   for (let index = 0; index < providers.length; index += 1) {
@@ -595,7 +636,27 @@ function isDirectCliEntrypoint(metaUrl, entryPath) {
   }
 }
 
+function available(file, mode) {
+  try {
+    accessSync(file, mode);
+    return statSync(file).isFile();
+  } catch { return false; }
+}
+
+function doctor() {
+  const keys = Object.values(PROVIDERS).map(p => p.envVar);
+  for (const key of keys) console.log(key, env[key]?.trim() ? "configured" : "missing");
+  for (const engine of ["whisper-cli"]) {
+    const binary = process.platform === "win32" ? engine + ".exe" : engine;
+    const found = (env.PATH || "").split(delimiter).some(dir => dir && available(join(dir, binary), constants.X_OK));
+    console.log(engine, found ? "found" : "missing");
+  }
+  console.log("WHISPER_MODEL", available(env.WHISPER_MODEL, constants.R_OK) ? "readable" : "missing or unreadable");
+  console.log("Inventory only; credentials, quota and engine behavior not tested.");
+}
+
 async function main() {
+  if (argv.length === 3 && argv[2] === "--doctor") return doctor();
   const options = parseArgs(argv.slice(2));
   if (options.help) {
     stdout.write(`${usage()}\n`);

@@ -1,0 +1,5 @@
+{
+  "description": "Inspect speech-to-text prerequisites without contacting providers or printing secrets.",
+  "args": [],
+  "template": "{skill_dir}/scripts/transcribe.mjs --doctor"
+}
