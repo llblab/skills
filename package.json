@@ -1,6 +1,6 @@
 {
   "name": "@llblab/skills",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": false,
   "type": "module",
   "description": "14 standalone agent skills for software execution, design, review, context, releases, collaboration, skill development, interactive documentation, and speech.",
