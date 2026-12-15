@@ -1,6 +1,6 @@
 {
   "name": "@llblab/skills",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "bin": {
     "abcd-context": "abcd-context/scripts/validate-context.mjs",
     "domain-dag": "domain-dag/scripts/validate-domain-dag.mjs"
