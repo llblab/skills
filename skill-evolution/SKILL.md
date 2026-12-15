@@ -1,9 +1,10 @@
 ---
-name: agent-bootstrap
-description: "Improve agent skills themselves: repair selection or execution, refine specialization, or validate useful composition while preserving standalone portability. Use for authorized skill-development tasks, not ordinary project work."
+name: skill-evolution
+meta: true
+description: "Meta-skill for improving, comparing and consolidating skills. Use for skill development, project-to-global promotion, inheritance, synchronization of divergent variants, selective transfer, selection failures and composition. Not routine project execution or automatic startup maintenance."
 ---
 
-# Agent Bootstrap
+# Skill Evolution
 
 Improve practical capability, not skill count or instruction volume.
 
@@ -14,6 +15,21 @@ Improve practical capability, not skill count or instruction volume.
 - Do not turn an ordinary task or discovered opportunity into an unsolicited maintenance program. Complete a bounded assignment and return control; continue an authorized program only within its bounds.
 - Do not create a competing scheduler, watcher, loop, hierarchy, or coordination authority. Under external iteration control, complete the assigned unit and return its outcome; local completion does not certify the encompassing task.
 - Keep every improved skill useful without this developer or optional neighbors. Improvements live with their domain owner, not in development history or a mandatory orchestration layer.
+
+## Evolve across scopes
+
+Use this branch during authorized skill maintenance or collection initialization. Discovery alone does not grant write access. During ordinary work, flag a valuable candidate without expanding the assignment. A project may own a portable capability even when the agent also has a global copy.
+
+1. Inventory the actual roots, logical names, resolved paths and active winners. Identify same-file aliases before comparing content. Include references, scripts, fixtures and packaging. One loaded name is not evidence that the hidden variant is redundant.
+2. Compare intended triggers, exclusions, behaviors, failure cases and trust boundaries. Check lineage against a common ancestor when available. Names, modification times, file size, version numbers and load order alone cannot establish superiority. Unrelated namesakes need disambiguation, not a merge.
+3. Choose the smallest useful transfer:
+   - **Promotion:** For a reusable project capability with evidence beyond its original setting, install a standalone global variant. Preserve the project copy. Review scripts, instructions, dependencies and data exposure first; never promote project permissions, secrets or local paths.
+   - **Inheritance:** Seed a missing project capability from a proven global one when it belongs to that project's workflow. Leave it independently editable.
+   - **Synchronization:** If one variant demonstrably covers the other's scenarios, transfer the missing improvements, not unrelated host policy.
+   - **Convergence:** When lineage is unclear or both sides advanced, test both variants against the union of their scenarios. Integrate complementary improvements **in both directions**, retaining each host's justified differences. Resolve contradictions with evidence; leave disputed behavior unchanged and identify the decision needed.
+   - **Horizontal transfer:** Move a useful mechanism between distinct skills without coupling their discovery or importing unrelated responsibilities.
+   - **Consolidation:** Merge overlapping selection slots when the same task needs both capabilities together. Preserve conditional detail in references, migrate callers and check that neighboring tasks still select correctly.
+4. Stage and compare changes for each authorized destination. Preserve unrelated edits and rollback points. If only one side is writable, report a partial transfer, not convergence. Validate discovery, dependency closure and original scenarios on both sides, then check that repeating comparison proposes no further changes. Report the active winner separately from source changes. Never introduce a background synchronizer.
 
 ## Capability Model
 
@@ -258,6 +274,17 @@ Distinguish instruction presence, structural validation, textual consistency, an
 ## Retain the Improvement
 
 Make the smallest coherent source change sufficient for the accepted hypothesis. Update related metadata, examples, and bundled resources when the intervention requires them; preserve unrelated behavior and work. Use the authorized source and deployment process and verify the resulting state when possible.
+
+### Learn from a missed decision
+
+When experience is available in memory or a source-linked card, treat it as a lead, not a second specification. Reconstruct the decision from the request and the evidence available **before** the outcome was known. Identify the first broken link:
+
+- **Not offered:** check discovery, source ownership and intentional filters. Rewording an invisible Skill cannot help.
+- **Offered but missed:** compare the user's phrasing with the trigger. Test an ordinary request and a similar request that should not select the Skill, neither naming it.
+- **Selected but misapplied:** inspect the actual source and handoff. Put a reusable correction in the owning procedure; keep environment limits and personal preferences local.
+- **Applied but ineffective:** test the real effect boundary. A missing runtime guarantee belongs in the product backlog, not in stronger wording.
+
+After an authorized change, replay the original case and its nearest counterexample. Verify the active or packaged source separately from the editable copy. Only then reconcile any overlapping memory you are authorized to change. Keep experience that still changes **when** to reopen the source; remove duplicate instructions, not the evidence needed to challenge them. A change in the source calls for reassessment, not blind copying or erasure of a lesson.
 
 ### Preserve Development Evidence
 

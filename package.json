@@ -1,7 +1,8 @@
 {
   "name": "@llblab/skills",
-  "version": "1.22.0",
+  "version": "2.0.0",
   "private": false,
+  "type": "module",
   "description": "14 standalone agent skills for software execution, design, review, context, releases, collaboration, skill development, interactive documentation, and speech.",
   "keywords": [
     "agent-skills",
@@ -24,11 +25,12 @@
     "url": "git+https://github.com/llblab/skills.git"
   },
   "scripts": {
-    "validate": "npm audit --omit=dev && npm pack --dry-run"
+    "test": "node --test test/discovery.test.mjs",
+    "validate": "npm test && npm audit --omit=dev && npm pack --dry-run"
   },
   "files": [
     "abcd-context/",
-    "agent-bootstrap/",
+    "skill-evolution/",
     "brain-storm/",
     "coding-contract/",
     "domain-dag/",
@@ -40,7 +42,8 @@
     "release-flow/",
     "semantic-atlas/",
     "speech-to-text/",
-    "text-to-speech/"
+    "text-to-speech/",
+    "index.js"
   ],
   "publishConfig": {
     "access": "public"

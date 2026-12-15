@@ -28,6 +28,10 @@ Select before staging, committing, pushing, PRs, tags, Releases, publication, or
 
 Keep exactly that route throughout. Branch changes, inconvenience, conflicts, failed checks, and failed PR actions never authorize fallback.
 
+## Compact CI observation
+
+Bound output **before** it reaches model context. For PR checks and workflow runs, capture or discard periodic watch output locally; even `gh run watch --compact` repeats the matrix. Preserve the observer exit status separately. At completion query GitHub once for the exact revision, run/attempt, conclusion, counts and a bounded list of unsuccessful job names and IDs. Keep full logs at the source. Retrieve only relevant failing excerpts on demand. A stopped observer is not a failed workflow; reconcile before retrying. Report changed outcomes, not refreshes or lists of passing jobs.
+
 ## Validation Evidence Identity
 
 1. Before expected topology changes, record expensive successful checks' subjects: exact tree OID for source, artifact digest for artifact/network checks, and relevant lock/toolchain/environment identities.
