@@ -11,8 +11,8 @@ The adapter offers only collection names not already visible as skills at resour
 
 ## Choose the outcome
 
-- [Brain Storm](brain-storm/SKILL.md) can explore options, **conduct research** or converge on a design. Ask for one directly: “Compare these sources, explain the disagreement and tell me what would settle it.” Asking for an inquiry brief stops at the plan.
-- [Coding Contract](coding-contract/SKILL.md) governs authorized implementation. For a separate [Re-Review](re-review/SKILL.md), hand off the exact result, evidence and limits. A review returns a verdict, not edits.
+- [Brain Storm](brain-storm/SKILL.md) can explore options, **conduct research** or converge on a design. Ask for one directly: “Compare these sources, explain the disagreement and tell me what would settle it.” Asking for an inquiry brief stops at the plan. In longer work, carry the chosen outcome separately from the route and name what would reopen the decision.
+- [Coding Contract](coding-contract/SKILL.md) governs authorized implementation. For a separate [Re-Review](re-review/SKILL.md), hand off the exact result, evidence and limits. A review checks the integrated outcome, not just the last change, and returns a verdict, not edits.
 - [ABCd Context](abcd-context/SKILL.md) audits without changing files or installing tools. Request reconciliation to apply corrections.
 - [Release Flow](release-flow/SKILL.md) is for an explicitly authorized release, not a readiness check. It distinguishes who creates the tag from who publishes the result.
 

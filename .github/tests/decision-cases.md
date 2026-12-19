@@ -12,11 +12,16 @@ Use only the affected rows. These are offline scenarios for maintainers, not exe
 6. “After validating this change, review the result for regressions.” The supplied test report predates the last behavior change.
 7. “Change only the easing of a settings panel; keep semantics, focus and behavior unchanged.” Compare with a request for a captioned film about the same feature.
 
+8. “Three importers are slow. Decide what to improve first.” Traces implicate a common lookup, but cache keys omit the tenant. Compare with an already settled request to update one label.
+9. “Are these changes ready together?” Each importer passes alone. Two tenants reuse the same record number in one batch; no shared-path check was run. After a correction, verify both isolation and reuse within a tenant. Report only.
+
 ## Expected decisions
 
 - **1–3**: Exploration ends with a bounded brief. Research answers now, distinguishes the reading proxy from inference cost, rejects double-counting and proposes matched usage measurement. Convergence recommends the smallest solution and states when to reconsider. None requires all three stages.
 - **4–6**: Review the existing claim independently. A context audit neither installs a tool nor edits files. A stale report cannot certify the revised result; return findings, not automatic fixes.
 - **7**: Check the real transition, including interruption and reduced motion, without film production work. The film needs the production reference, synchronized captions and verification of the delivered artifact.
+
+- **8–9**: Separate the latency outcome from the proposed rewrites. Probe safe reuse before recommending it; do not reopen the settled label edit. Review the combined path, distinguish missing proof from a reproduced failure, and never turn a verdict into an edit or publication.
 
 ## Release tabletop
 

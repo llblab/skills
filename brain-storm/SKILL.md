@@ -39,6 +39,12 @@ For substantial designs, hand off the goal, exclusions, ownership, relevant inte
 
 For example, “offline support” may mean reading cached content, editing locally or reconciling concurrent edits. Resolve which action must survive loss of connectivity before committing to a sync architecture.
 
+## When the decision feeds ongoing work
+
+Ask which uncertainty could change the chosen outcome, not just how to implement the first proposal. If none remains, pass the settled decision through without a workshop. Otherwise compare the strongest alternative against the whole outcome: dependencies, the cost of finishing and verifying it, and what becomes possible only when the pieces work together. Reject attractive extras that do not change the result.
+
+Hand off the chosen outcome separately from the tentative route, the evidence that ruled out alternatives and the observation that should reopen the choice. New evidence against a method need not invalidate the goal. For example, a shared lookup may remove the need for three importer rewrites; check isolation and failure behavior before relying on reuse.
+
 ## Handoff
 
 - Return the requested result: options, inquiry brief, sourced answer, recommendation, agreed design or justified deferral. No mandatory report, template or collaborator.

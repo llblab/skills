@@ -66,6 +66,12 @@ For documents, inspect:
 - Whether subjective work has references, anti-references, and preview gates.
 - Whether factual claims trace to evidence and disclose uncertainty.
 
+## When work spans several passes
+
+Review the integrated result against the original outcome, not just the latest diff or the number of completed tasks. Trace one user-visible path across the changed boundaries. What can still fail when every local check passes? Distinguish a missing acceptance condition from an optional improvement. For a release candidate, check required compatibility and delivery evidence without performing delivery.
+
+Give the executor a reproducer or falsifying check for each blocker. After a change, verify the original failure and the nearest behavior that must survive; reopen dependent conclusions, not unrelated settled questions. A clean slice is not a verdict on an unexamined whole.
+
 ## Specialized checks
 
 For system architecture, fact-checks, verification of prior fixes or multiple independent lenses, read the corresponding [specialized criteria](references/lenses.md). For routine review, trace each material claim to direct evidence, label uncertainty, preserve contradictory findings and distinguish observed behavior from inference. Repeated copies of a claim are not independent support.
