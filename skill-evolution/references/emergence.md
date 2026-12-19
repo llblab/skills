@@ -74,6 +74,6 @@ Store the useful improvement where it belongs:
 - Reusable examples with the appropriate skill.
 - A distinct new capability in an independently useful skill, when justified.
 
-Do not make Agent Bootstrap the runtime repository of discovered capabilities.
+Keep discovered capabilities with their domain owners, not in this development method.
 
 The discovery should remain usable after the developer is removed.

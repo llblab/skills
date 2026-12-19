@@ -22,6 +22,6 @@ pi-actors is the reference runtime for installing executable capabilities as too
 
 Use [skill-evolution](skill-evolution/SKILL.md) for collection changes. Start with a real failure, missed opportunity or successful combination worth repeating. Optional methods such as grow, drying and while-true may help; no external skill or runtime is required to maintain this repository.
 
-Keep collection tooling under `.github/` where practical. For membership changes, check `package.json` files, static discovery, the optional `pi-extension.js` adapter and explicit name migrations. Run `npm run validate`; inspect the packed artifact for changed resources. Separate packaging evidence from observed agent behavior. A push to `main` with a version increase triggers publication; require explicit release authorization.
+Keep collection tooling under `.github/` where practical. For membership changes, check `package.json` files, static discovery, the optional `pi-extension.js` adapter and explicit name migrations. Run `npm run validate`; inspect the packed artifact for changed resources. Separate packaging evidence from observed agent behavior; use the relevant [decision checks](.github/tests/decision-cases.md) when changing routing or handoffs. A push to `main` with a version increase triggers publication; require explicit release authorization.
 
 [README.md](README.md) owns installation and usage. Canonical open work: BACKLOG.md

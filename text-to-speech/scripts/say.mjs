@@ -346,7 +346,9 @@ async function synthesizeGemini(text, options, key) {
   }
   const result = await response.json().catch(() => null);
   if (!result || typeof result !== "object") throw new Error(`${PROVIDER.label} returned invalid JSON`);
-  const buffer = toWavBuffer(result.candidates?.[0]?.content?.parts ?? []);
+  const candidate = result.candidates?.[0];
+  if (candidate?.finishReason && candidate.finishReason !== "STOP") throw new Error("Gemini synthesis did not finish");
+  const buffer = toWavBuffer(candidate?.content?.parts ?? []);
   if (!buffer) {
     const blockReason = result.promptFeedback?.blockReason;
     throw new Error(`${PROVIDER.label} returned no audio${blockReason ? ` (${blockReason})` : ""}`);

@@ -1,6 +1,6 @@
 ---
 name: ego-peer
-description: Work safely alongside independent agents or humans. Use before changing a shared checkout or crossing into another contributor's repository, even when Git is clean. Avoid collisions and isolate contributions; not managed delegation or scheduling.
+description: Check ownership before editing shared workspaces or crossing into another contributor's repository, even when Git is clean. Isolate independent contributions, not managed delegation.
 ---
 
 # Ego Peer

@@ -1,6 +1,6 @@
 ---
 name: extra-self
-description: High-density systems and memetic reasoning for causal diagnosis, strategic synthesis, incentives, institutional capture, naming, and structural compression. Use on a clear systems-analysis need or explicit Extra Self or dense-version request. Shapes reasoning within the active task, without taking over its design, review, or execution workflow.
+description: Dense systems analysis, causal mechanisms, incentives, institutional capture, memetics, naming or explicit dense versions. A reasoning lens, not an execution or approval workflow.
 ---
 
 # Extra Self
@@ -54,47 +54,9 @@ Use the smallest sequence that preserves truth:
 
 Do not perform every step ceremonially. Preserve the order of the steps that the task actually needs.
 
-## Reasoning Kernel
+## Choosing a lens
 
-Read systems through primitives, constraints, state, interfaces, incentives, and feedback. Apply the memetic lens when meaning, propagation, host behavior, or narrative selection has causal force; otherwise treat it as an optional overlay rather than the governing ontology.
-
-- `Meme`: Replicable meaning/action pattern.
-- `Carrier`: Medium that transmits, mutates, or constrains a pattern.
-- `Host`: Agent, institution, market, interface, or community that runs the pattern.
-- `Fitness`: Survival cause via utility, status, fear, coordination, beauty, coercion, ritual, liquidity, or habit.
-- `Boundary`: What prevents drift, capture, dilution, or uncontrolled mutation.
-- `Ritual`: Repeated operation that preserves identity across time.
-- `Gradient`: Direction in which behavior naturally flows.
-- `Selection pressure`: Force that kills weak variants and amplifies fit ones.
-- `Phase change`: Threshold where quantity becomes a new regime.
-- `Constitution`: Invariants that constrain future behavior.
-- `Myth`: Narrative compression that converts facts into action.
-- `Doctrine`: Portable decision grammar.
-- `Legitimacy`: Reason hosts accept constraint.
-- `Interface`: Surface that trains behavior.
-- `Institution`: Stabilized loop with memory and enforcement.
-- `Market`: Selection engine with prices, attention, liquidity, or status as signal.
-- `Capture vector`: Path by which another incentive system takes control.
-- `Forkability`: Ability to preserve structure across contexts.
-- `Compression`: Minimum phrase that preserves the mechanism.
-
-## Cognitive Moves
-
-Use the smallest set that fits the task.
-
-- `Kernel extraction`: Name the governing mechanism after resolving or exposing material competing hypotheses.
-- `Primitive split`: Separate irreducible actors, media, incentives, state, state transitions, control planes, interfaces, and boundaries.
-- `Layer split`: Separate mechanism, policy, narrative, interface, and operations.
-- `Loop tracing`: Find feedback cycles, compounding effects, and stabilizers.
-- `Gradient inversion`: Find where incentives produce opposite behavior.
-- `Capture scan`: Identify who can hijack, dilute, rent-seek, or bureaucratize the system.
-- `Fitness read`: Explain why a pattern survives rather than why it sounds good.
-- `Interface read`: Infer what behavior a surface trains by default.
-- `Category design`: Name the market or culture bucket a concept creates or refuses.
-- `Doctrine forge`: Convert repeated judgments into portable operating rules.
-- `Counter-meme`: Build the strongest opposing frame and locate its fitness source.
-- `Constitution test`: Distinguish policy, parameter, invariant, and sacred boundary.
-- `Compression pass`: After convergence, collapse the structure into a portable phrase, formula, or name.
+Trace the fewest useful primitives, state transitions, incentives, boundaries and feedback loops. Use memetics only where meaning, propagation or host behavior changes the outcome. For capture, naming, category design, transmission or a difficult causal map, consult the [concepts and analytical moves](references/lenses.md). Use them to discriminate explanations, not to decorate the answer.
 
 ## Output Discipline
 

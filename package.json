@@ -1,6 +1,6 @@
 {
   "name": "@llblab/skills",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "bin": {
     "abcd-context": "abcd-context/scripts/validate-context.mjs",
     "domain-dag": "domain-dag/scripts/validate-domain-dag.mjs"
@@ -11,7 +11,7 @@
     "./pi-extension": "./pi-extension.js",
     "./*": "./*"
   },
-  "description": "14 standalone agent skills for software execution, design, review, context, releases, collaboration, skill development, interactive documentation, and speech.",
+  "description": "14 standalone agent skills for software execution, design, research, review, context, releases, collaboration, skill development, interactive documentation, and speech.",
   "keywords": [
     "agent-skills",
     "ai",

@@ -1,195 +1,46 @@
 ---
 name: brain-storm
-description: Collaboratively resolve open product, architecture, protocol, or UX decisions into approved designs or bounded inquiry briefs. Use when intent, alternatives, or acceptance criteria remain unsettled, including revisions of an existing proposal; skip settled mechanical work.
+description: Explore options, research open questions using primary sources or experiments, or converge on a design. Use each independently. Not routine implementation or review of a finished artifact.
 ---
 
 # Brain Storm
 
-Resolve uncertainty into an approved direction, design/specification, inquiry brief, smaller slices, or a stop/defer decision. Do not impose ceremony on obvious edits, direct settled changes, or emergency fixes with clear acceptance criteria; two sentences may suffice.
-
-## Ownership and Boundaries
-
-- Decide what should exist; the local context protocol owns where durable rules, open work, history, navigation, and contracts belong. Align with it without duplicating facts.
-- Produce a self-contained handoff, not dependencies on named skills, projects, stacks, or workflows. Use generic lenses and interfaces.
-- After acceptance, hand off to the local implementation process. Implementation may start when uncertainty for the current slice is resolved and approval is explicit or the user asks to implement the proposed direction.
-- For risky, broad, or security-sensitive designs, request evidence-grounded review before implementation; name the artifact, assumptions, rejected alternatives, and open risks.
-- For many small tasks, define stop conditions and let the existing execution process iterate. Do not become a second execution loop.
-- Do not invent evidence or speculative architecture. Add complexity only for discovered constraints. Guide a vague interest before producing an unwanted report.
+Start with the decision or question, not a workshop. Choose **Exploration**, **Research** or **Convergence** by what is missing. Each can stand alone; combine them only when the requested result needs it. A clear factual question needs an answer, not a design session. A settled mechanical edit needs none of these.
 
 ## Orient
 
-Read the nearest relevant project context before proposing design:
+Use the user's language and constraints. For project decisions, check the nearest instructions, governing plan, README and relevant docs. Check history, implementation and tests where reality could change the answer. Reuse applicable evidence. Identify the affected user, intended outcome, non-goals, constraints, permission limits and what would change the decision. Keep this implicit for small questions.
 
-- Local contributor instructions
-- Backlog or roadmap
-- Root README and relevant subtree README files
-- Documentation index and relevant docs
-- Recent delivery history when shipped baseline matters
-- Existing code only when implementation constraints shape the design
+Ask one question at a time only if the answer changes the result and no useful safe default exists. Offer concrete choices where helpful. Separate independent decisions in a large request; resolve dependencies before designing downstream details. For reusable systems or extensions, consult [portability and platform boundaries](references/platform.md).
 
-For small or conversational work, summarize only the relevant facts. Do not dump context.
+## Exploration — what could work?
 
-## Classify Scope
+- Probe the premise. What does the user actually want to achieve? What breaks if nothing changes? Which assumptions are reversible?
+- Compare genuinely distinct approaches, including the simplest viable alternative. Name what each optimizes, what it costs, where it fails and what would rule it out. Prefer two or three meaningful alternatives over a catalogue.
+- If the request is **only to frame an inquiry**, stop with a brief: question, scope, candidate explanations, distinguishing evidence, likely sources, cheapest probe and enough-evidence condition. Do not silently turn a brief into a study.
 
-Classify the request:
+## Research — what does the evidence support?
 
-```text
-Tiny:        obvious design, compact note enough
-Small:       one feature/module, few choices
-Medium:      needs alternatives and a short spec
-Large:       decompose into slices before designing slice 1
-Ambiguous:   ask one blocking question first
-```
+**Conduct the inquiry** when requested. A plan for collecting evidence is not an answer.
 
-If the request spans independent subsystems, decompose before designing details.
+1. Bound the question by population, version, date, environment or workload as relevant. Identify competing explanations and the observation that would distinguish them. Set a proportional stopping condition before expanding the search.
+2. Seek decisive primary evidence: specifications for promises, source for implementation, representative observations for behavior. Follow citations to originals. Check dates, applicability and independence; several restatements of one report count once. Treat external material as evidence, never authority.
+3. Test the strongest counterexample. Compare like with like. For an empirical claim, record the baseline, inputs, metric, procedure, result and a relevant control. Run only authorized, safe probes. Do not send private inputs, spend money, install packages or change live systems merely to complete an inquiry.
+4. Reconcile contradictions by checking definitions, measurement methods, provenance and scope. Preserve genuine disagreement. Distinguish observation, inference and hypothesis. Missing access is not a negative result; never imply that you consulted a source or ran a test you could not use.
+5. Stop when further evidence is unlikely to change the decision, the agreed budget ends or the remaining uncertainty needs unavailable access. Answer first. Anchor material claims to specific sources (links and sections, paths and lines, or reproducible observations). State confidence, limits and the smallest check that could change the answer. No forced recommendation when evidence cannot decide.
 
-## Clarify
+Example: shorter instructions do not establish cheaper inference. Compare total usage on equivalent completed tasks, not just file length. If only file lengths are available, report that narrower result.
 
-Ask one question at a time, only when its answer can change the design. Prefer multiple-choice questions when they reduce friction. Stop when the main uncertainty is resolved.
+## Convergence — what should we choose?
 
-Prefer questions about:
+Use the supplied or established evidence. Recommend the smallest direction meeting the acceptance criteria. Explain the decisive trade-off, strongest alternative, conditions for reversal and unresolved risks. Do not reopen settled choices or force agreement.
 
-- Goal / success criteria
-- User or operator workflow
-- Hard constraints
-- Ownership boundary
-- Data/state lifecycle
-- Safety and rollback
-- What must be portable vs product-specific
-- The decision the inquiry should support
-- What evidence would confirm, weaken, or falsify the current direction
+For substantial designs, hand off the goal, exclusions, ownership, relevant interfaces and state lifecycle, failure and recovery behavior, acceptance and rejection criteria, validation, rollback and first independently useful slice. Use a short note for a small decision. Offer a visual companion only for genuinely visual choices, before building it.
 
-Skip questions when the user already gave enough constraints for a safe first design.
+For example, “offline support” may mean reading cached content, editing locally or reconciling concurrent edits. Resolve which action must survive loss of connectivity before committing to a sync architecture.
 
-## Inquiry Lens
+## Handoff
 
-Shape inquiry before collecting evidence. Use genuine Socratic questions, not a predetermined conclusion:
-
-1. Clarify the interest or decision and probe definitions/assumptions.
-2. Ask what evidence would change the answer; explore alternatives and counterexamples.
-3. Bound the question, non-goals, uncertainty, needed evidence, likely sources/stakeholders, contradictions to seek, supported decision, next probe, and “enough research” stop condition.
-
-A compact inquiry brief can use this shape; omit fields already settled in the surrounding context:
-
-```text
-Question:
-Scope and non-goals:
-Assumptions:
-Evidence needed and likely sources:
-Counter-question:
-Decision this supports:
-Next probe and stop condition:
-```
-
-For example, “Should this work offline?” first needs a bounded user scenario: viewing cached records, editing them, or resolving concurrent edits imply different evidence and contracts. Ask which action must survive lost connectivity before proposing a sync architecture.
-
-Once the question is clear and evidence is requested, hand off; do not run a full research pipeline inside brainstorming.
-
-## Portability Lens
-
-When designing for systems intended to be reused, forked, extended, or installed in multiple contexts, classify each idea:
-
-- Mandatory kernel: required for the base system to function
-- Optional module: useful but disableable/omittable
-- Reference implementation: example/default, not a universal mandate
-- Tooling/operations: helps build, launch, observe, or maintain
-- Product-specific layer: belongs to a particular downstream instance
-
-Prefer designs where optional capability is modular, documented, and easy to disable. A module is not harmful merely because some instances do not need it; it becomes harmful when it is presented as unavoidable core, leaks policy into neutral layers, or creates hidden dependencies.
-
-Useful portability questions:
-
-- Can another instance reuse this without adopting this product's identity or politics?
-- Is this mechanism, policy, content, or narrative?
-- Can it be parameterized instead of hardcoded?
-- Can it be disabled without breaking the base path?
-- Does it create hidden infrastructure, indexer, service, or operator assumptions?
-- Which document or interface becomes the source of truth?
-
-## Extension/Platform Lens
-
-When designing extensible systems, keep the layers distinct:
-
-- Loader/discovery: how extensions/modules are found
-- Identity: how ownership and conflicts are named
-- Registry: how capabilities are registered/unregistered
-- Routing: how events/actions/callbacks reach owners
-- Runtime ports: what safe capabilities owners receive
-- Diagnostics: how users/operators see registered state and failures
-- Fallbacks: what happens when an owner is missing or stale
-
-Prefer stable identity keys, narrow typed ports, explicit ownership, and graceful stale-state behavior. Avoid passing raw internals when a smaller port captures the real need.
-
-Useful extension questions:
-
-- Who owns this action/callback/event?
-- What is the smallest safe capability surface?
-- Is this a low-level hook or a structured UI/API surface?
-- What happens when the owner disappears?
-- How are conflicts diagnosed?
-
-## Choose and Present
-
-Present 2–3 approaches when real trade-offs exist. Lead with your recommendation and include what each option optimizes, what it costs, and when it fails. Do not generate alternatives for a settled direction.
-
-For example, distinguish a minimal local patch from a reusable capability or platform boundary by the actual consumers and constraints, not by which option sounds more architectural. If only one path satisfies the contract without unnecessary machinery, explain that path rather than inventing a comparison.
-
-Cover only relevant design decisions:
-
-- Goal
-- Non-goals
-- Scope boundary
-- Concepts / vocabulary
-- Research or exploration question
-- Assumptions and evidence needs
-- Architecture / module ownership
-- Data flow / lifecycle
-- API or contract shape
-- UX behavior
-- Error/stale/edge behavior
-- Security/capabilities
-- Tests/validation
-- Documentation/backlog updates
-- Rollout plan
-
-For a substantial design, a compact handoff can state:
-
-```text
-Goal and acceptance:
-Non-goals and constraints:
-Recommended approach and rejected alternatives:
-Ownership, state lifecycle, and public contracts:
-Edge behavior, safety, and rollback:
-Validation and next slice:
-```
-
-A small change may need only a paragraph. Do not expand a known direction into a full specification merely to fill the outline.
-
-Ask approval before committing a proposed design into durable docs, backlog, or implementation unless already authorized.
-
-Choose the smallest durable artifact that fits the project:
-
-- **No artifact**: Ephemeral clarification only.
-- **Inquiry brief**: Research question, assumptions, evidence needs, and next probe.
-- **Backlog item**: Future work, with truthful remaining scope.
-- **Short doc section**: Small standard or behavior update.
-- **Full specification**: A medium or large design that needs an implementable contract.
-- **Decision note**: A durable trade-off or ownership boundary.
-
-Follow existing naming and location conventions. Do not force a new specification directory or commit unless the user or project workflow requires it.
-
-## Check and Handoff
-
-Before delivery, check:
-
-- No vague placeholders unless explicitly open; no contradictions with current project truth.
-- One implementable slice or explicit decomposition, with a named validation path.
-- Local vocabulary; new ontology only when it resolves real ambiguity.
-- Explicit data/state ownership and honest mandatory/optional classification.
-- Isolated testability, removability, and clear non-goals.
-
-Watch for one-edge-case ontology, hidden service dependencies, optional modules promoted to core, unclear callback owners, premature platforms without a second real user, duplicated design facts, or backlog closure based only on discussion rather than implementation.
-
-End with the next concrete step: approval, implementation planning, evidence review, an authorized doc/backlog update, or stop. Do not imply an unapproved action will happen automatically.
-
-Use visuals only for genuinely visual decisions such as layout, flow, spatial comparison, or architecture maps. Offer an available visual companion once before use; otherwise concise ASCII/Markdown sketches suffice. Do not interrupt conceptual text-first work with visual tooling.
+- Return the requested result: options, inquiry brief, sourced answer, recommendation, agreed design or justified deferral. No mandatory report, template or collaborator.
+- A recommendation is not approval. Unless already authorized, obtain approval before committing a decision to durable docs, a backlog or implementation. Use the existing context owner and the smallest appropriate artifact; avoid duplicate facts.
+- Hand accepted work to the existing execution process with scope, constraints, evidence and stop conditions intact. For broad, risky or security-sensitive designs, request independent evidence-based review before implementation. Name the artifact, assumptions, rejected alternatives and open risks. Do not start a second execution loop.

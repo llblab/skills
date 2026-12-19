@@ -57,6 +57,6 @@ OpenAI uses the speech REST endpoint with raw PCM and optional `instructions`. `
 
 ## Playback & Output
 
-- Output is 24 kHz mono 16-bit WAV. Gemini parts may be PCM WAV or raw `audio/L16` (assumed for headerless audio without MIME metadata). The client combines validated samples and rejects incompatible formats or incomplete samples rather than resampling.
+- Output is 24 kHz mono 16-bit WAV. Gemini parts may be PCM WAV or raw `audio/L16` (assumed for headerless audio without MIME metadata). The client combines validated samples and rejects incomplete generations, incompatible formats or incomplete samples rather than resampling.
 - Without `--output`, the WAV is written to a temp file, played detached by an auto-detected local player (`ffplay`, `mpv`, `vlc`/`cvlc`, `afplay`, `paplay`, `aplay`, or the Windows default app), and the spoken text is printed to stdout.
 - Diagnostics go to stderr with the API key redacted; failures exit nonzero without writing a partial file.

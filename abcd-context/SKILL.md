@@ -1,23 +1,19 @@
 ---
 name: abcd-context
-description: "Reconcile durable project context after meaningful changes or on explicit context-audit requests: protocol, open work, delivery history, README navigation, and docs ownership. Not implementation or artifact review."
+description: Audit project context or reconcile it after changes. Covers open work, durable rules, delivery history, README navigation and docs ownership. Audits are read-only unless repair is requested.
 ---
 
 # ABCd Context
 
 Keep project context truthful, separated, connected, and small enough to use. Treat `AGENTS.md`, `BACKLOG.md`, `CHANGELOG.md`, the README tree, and `/docs` as one context graph with distinct ownership.
 
-## On activation: optional pi-actors integration
+## Select the mode before setup
 
-When loading this skill for use with pi-actors, automatically ensure the persistent validator tool is available before choosing a mode. No separate setup request is needed. Respect host policy and explicit restrictions. Reuse an active `abcd_context_validate`; otherwise check `actors_tool_register {}` for an existing registration. If absent, call `actors_tool_register name=abcd_context_validate from=abcd-context/validate-context` once and verify `callable_now`. If inactive, disabled, conflicting or registration fails, diagnose via the actors skill; never overwrite or reactivate it implicitly. Registration alone does not run validation. Without pi-actors, skip setup and use the standalone command below.
+- **Audit** (including a context review, consistency check or maintenance plan): inspect, validate and report. Do not repair files, mark tasks complete, install tools or change persistent settings. A request to identify drift is not a request to fix it.
+- **Reconcile**: apply the scoped flow below after meaningful changes within authorized work (`POST_TASK`), or across the requested graph for explicit repair (`ON_REQUEST`). Skip routine chatter, trivial edits and tasks with no durable impact. An explicit audit still merits inspection.
+- **Continuous attention** (`ALWAYS_ON`) requires explicit opt-in. It grants no new mutation or scheduling authority.
 
-## Activation Modes
-
-- `POST_TASK` (default): Reconcile context after meaningful reality changed. Do not add pre-task ceremony retroactively.
-- `ON_REQUEST`: Run a full context audit and reconciliation when the user explicitly asks.
-- `ALWAYS_ON` (opt-in): Monitor context continuously only when explicitly requested; otherwise its attention cost exceeds its value.
-
-Skip the skill for conversational work, trivial changes, or tasks that produced no durable context change.
+Respect host policy and narrower instructions. Use the existing validator or standalone CLI for an audit. For authorized reconciliation with pi-actors, reuse an active `abcd_context_validate`; otherwise check `actors_tool_register {}` and, when permitted and absent, ensure availability via `actors_tool_register name=abcd_context_validate from=abcd-context/validate-context`. Confirm `callable_now`. Diagnose conflicts, disabled or inactive tools and failed registrations; never implicitly overwrite or reactivate. Registration does not run validation.
 
 ## Context Model
 
@@ -31,17 +27,9 @@ Skip the skill for conversational work, trivial changes, or tasks that produced 
 
 Detailed resolution, adaptation, consolidation, and overlay rules live in [`docs/protocols.md`](./docs/protocols.md). Templates live in [`docs/templates.md`](./docs/templates.md).
 
-## Hierarchical Backlog Batching
+## Backlog ownership
 
-For non-trivial work, model the plan as `outcome or epic → acceptance checkpoint → owned work item`, not one long flat sequence.
-
-- Create a checkpoint only when several compatible changes share one meaningful integration boundary and can form a compiling, bisectable candidate. Keep one-shot work flat.
-- Group by coupled invariant, ownership boundary, or acceptance evidence rather than file proximity or arbitrary item count. Keep conflicting transitions, unrelated domains, and externally gated work in separate checkpoints.
-- Give every work item one focused falsification route: a named test family, filter, audit, or explicit evidence owner. A shared test names the smallest item set whose interaction it proves.
-- During edits, prefer focused item validation. Run aggregate package/runtime checks once when the checkpoint candidate forms; reserve full release validation for the highest boundary that actually needs it.
-- Keep dependency order inside a checkpoint only where correctness requires it. Independent items may proceed in parallel without turning the backlog into a false linear pipeline.
-- Treat the checkpoint as an acceptance and context boundary, not a second source of task truth. Child items own concrete remaining work; the checkpoint owns only the shared exit condition.
-- Close or narrow children as reality changes. Remove the checkpoint when its aggregate exit condition passes, and move meaningful impact to delivery history.
+Keep one-shot work flat. Group related items under a checkpoint only for a shared, independently verifiable integration boundary. Each item owns its remaining work and focused check; the checkpoint owns the aggregate exit condition, not a second plan. Keep external gates and genuine dependencies explicit. Close or narrow children as evidence changes; retire satisfied checkpoints into delivery history. The execution process decides scheduling and runs checks.
 
 ## Invariants
 
@@ -72,7 +60,7 @@ Use a light pass for small scoped changes. Use the full protocol in [`docs/proto
 
 ## ON_REQUEST Flow
 
-Map canonical files and overlays; run automated validation and manual truth checks against repository reality. Apply POST_TASK's reconciliation and routing across the full graph, repairing missing entrypoints, links, coverage, and ownership. Restructure only where navigation or truth requires it. Rerun validation and report remaining uncertainty.
+Map canonical files and overlays, run automated validation and manually check claims against project reality. In an audit, report discrepancies with locations, evidence, uncertainty and recommended corrections, then stop. For explicit reconciliation, apply the POST_TASK flow across the requested graph, repair missing entrypoints, links, coverage and ownership, and revalidate. Restructure only where navigation or truth requires it.
 
 ## Mutation Rules
 

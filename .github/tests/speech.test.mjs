@@ -163,11 +163,19 @@ test('diarization validates before rendering or returning provider JSON', async 
       ? {audioTranscription:{text:'Yes', speakerLabel:speaker, words:[{startOffset:start}]}}
       : {text:'Yes', [field]:speaker, start};
     const payload = segments => provider === 'gemini' ? gemini(segments) : {text:'Yes', segments};
-    const good = segment(0, provider === 'gemini' ? '0s' : 0);
+    const good = segment(provider === 'openai' ? '0' : 0, provider === 'gemini' ? '0s' : 0);
     response = payload([good]);
     assert.equal(await run(provider), '[00:00:00|0] Yes');
     assert.deepEqual(JSON.parse(await run(provider,'--json')), response);
-    for (const bad of [[], [{text:'Yes'}], [good,segment(' ',0)], [segment({},0)],
+    if (provider === 'openai') {
+      response = payload([segment(0, 0)]);
+      await assert.rejects(run(provider,'--json'), /annotations/);
+    }
+    if (provider === 'gemini') {
+      response.candidates[0].finishReason = 'MAX_TOKENS';
+      await assert.rejects(run(provider,'--json'), /did not finish/);
+    }
+    for (const bad of [[], [{text:'Yes'}], [good,segment(' ',0)], [segment({},0)], [segment(-1,0)],
       [segment('A',undefined)], [segment('A',-1)], [segment('A','2bad')]]) {
       response = payload(bad);
       for (const flags of [[],['--json']]) await assert.rejects(run(provider,...flags), /annotations/);
@@ -191,8 +199,9 @@ test('Gemini validates each PCM or RIFF part, skipping padded metadata, not audi
   const original = global.fetch;
   t.after(() => { global.fetch = original; });
   const part = (buffer, mimeType) => ({inlineData:{data:buffer.toString('base64'),mimeType}});
+  let finishReason = 'STOP';
   const run = (...parts) => {
-    global.fetch = async () => Response.json({candidates:[{content:{parts}}]});
+    global.fetch = async () => Response.json({candidates:[{finishReason,content:{parts}}]});
     return synthesize('x',parseArgs([]),{GEMINI_API_KEY:'fixture'});
   };
   const pcm = Buffer.from([1,2]);
@@ -215,4 +224,6 @@ test('Gemini validates each PCM or RIFF part, skipping padded metadata, not audi
     part(Buffer.alloc(1)),part(Buffer.alloc(0))]) {
     await assert.rejects(run(part(pcm),bad,bad), /Gemini/);
   }
+  finishReason = 'MAX_TOKENS';
+  await assert.rejects(run(part(wav,'audio/wav')), /did not finish/);
 });

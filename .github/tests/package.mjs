@@ -1,7 +1,7 @@
 // Verify the published layout without running arbitrary Recipe commands.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, writeFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -34,6 +34,13 @@ try {
   assert.match(run('domain-dag', '--root', '.'), /Source files 1,/);
   let recipes = 0;
   for (const skill of skills) {
+    // Exercise each packed skill without its siblings. Reuse the installed link
+    // and reachability checker, including for references behind other references.
+    const standalone = mkdtempSync(join(temp, 'standalone-'));
+    writeFileSync(join(standalone, 'AGENTS.md'), '# Standalone consumer\n');
+    cpSync(join(root, skill), join(standalone, skill), { recursive: true });
+    const report = run('abcd-context', standalone, '--limit=5');
+    assert.match(report, /^ABCD PASS errors=0 .*links=scanned$/m, skill + ': ' + report);
     const tracked = execFileSync("git", ["ls-files", "-z", "--", skill], { encoding: "utf8" });
     for (const source of tracked.split("\0").filter(Boolean)) {
       assert.ok(readFileSync(source).equals(readFileSync(join(root, source))), source);

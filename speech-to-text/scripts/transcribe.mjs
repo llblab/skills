@@ -298,7 +298,7 @@ function formatDiarizedSegments(segments, speakerField = "speaker", transcript) 
       (typeof transcript !== "string" || transcript.trim()))) invalid();
   return segments.map((segment) => {
     const speaker = segment?.[speakerField];
-    const validSpeaker = typeof speaker === "string" ? speaker.trim() : Number.isSafeInteger(speaker);
+    const validSpeaker = typeof speaker === "string" ? speaker.trim() : Number.isSafeInteger(speaker) && speaker >= 0;
     if (!validSpeaker || typeof segment?.text !== "string" || !segment.text.trim() ||
         !Number.isFinite(segment.start) || segment.start < 0) invalid();
     return `[${formatTime(segment.start)}|${speaker}] ${segment.text.trim()}`;
@@ -389,6 +389,9 @@ async function transcribeOpenAI(options, audio, key) {
   }
   const result = await response.json().catch(() => null);
   if (typeof result?.text !== "string") throw new Error("OpenAI returned no transcription text");
+  if (diarize && Array.isArray(result.segments) && result.segments.some(segment => typeof segment?.speaker !== "string")) {
+    throw new Error("OpenAI returned no usable speaker annotations");
+  }
   return segmentOutput(result, config.speakerField, diarize, options.json);
 }
 
@@ -517,7 +520,9 @@ async function transcribeGemini(options, audio, key) {
       `Gemini returned no transcription text${blockReason ? ` (${blockReason})` : ""}`,
     );
   }
-  const parts = result.candidates[0]?.content?.parts ?? [];
+  const candidate = result.candidates[0];
+  if (candidate?.finishReason && candidate.finishReason !== "STOP") throw new Error("Gemini transcription did not finish");
+  const parts = candidate?.content?.parts ?? [];
   if (options.diarize) {
     const segments = parts.map(({ audioTranscription: audio }) => ({
       text: audio?.text,

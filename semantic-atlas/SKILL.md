@@ -1,6 +1,6 @@
 ---
 name: semantic-atlas
-description: Explain or visualize a change, system or topic. Use for ShowMe, “show me”, “покажи”, “объясни”, diagrams, interactive HTML, semantic atlases and editable linked guides, Markdown/HTML Wiki projections and GitHub Pages. Prefer inline answers unless the task calls for a file.
+description: Explain or visualize how something works or changed (ShowMe, «покажи», «объясни»). Inline by default; diagrams, offline HTML, editable semantic atlases, Wiki and GitHub Pages. Not verbatim listings.
 ---
 
 # Semantic Atlas

@@ -1,6 +1,6 @@
 ---
 name: coding-contract
-description: "Execute authorized software changes and technical investigations: bind authority, scope, approval, work admission, validation, and termination. Execution envelope, not a review-only workflow or domain-design method."
+description: Execute authorized software changes or technical investigations. Owns scope, permissions, action, validation and stopping, not design choices or review-only verdicts.
 ---
 
 # Coding Contract
@@ -17,17 +17,11 @@ This contract owns software-work execution: authority handling, scope, inspectio
 - Keep skills independently composable through roles, constraints, handoff shapes, and evidence rather than hard-coded sibling names.
 - Apply mutation rules only when the active contract authorizes mutation; a review-only task remains review-only.
 
-## Coordinator Execution
+## Execution ownership
 
-At each meaningful task boundary, choose inline execution or explicit delegation through any available actor runtime.
+Work inline unless independence, clean context, parallel ownership or asynchronous progress justifies coordination. Before delegating, read the [delegation safeguards](references/delegation.md) and the environment's applicable operating instructions. Keep one owner for integration and acceptance. A surrounding workflow may select work and decide whether to resume; it cannot grant permission or replace verification.
 
-- Delegate concrete execution when clean context, asynchronous progress, independent judgement, parallel ownership, or continued coordinator availability materially repays the overhead; otherwise keep work inline.
-- The top-level coordinator retains the active contract, user authority, global context, shared-surface ownership, integration order, and final validation. A delegate's success is evidence, not completion by itself.
-- Give every delegate a bounded scope, exclusions, expected handoff, evidence requirement, and escalation rule. Do not mirror valid delegated work in the coordinator while its owner remains active.
-- When execution profiles are controllable, bounded implementation authors default to reasoning off; independent reviewers, synthesizers, and integrators default to medium reasoning. Raise author reasoning only when unresolved diagnosis or design judgement belongs to the assignment.
-- For consequential work, prefer independent post-implementation review—and multiple clean-context reviewers when different lenses or repeated judgement justify the cost—over reasoning-heavy self-review in the author thread.
-- Preserve dissent and judge evidence quality rather than agent count. Observe asynchronous work through terminal delivery, meaningful attention, or evidence-based overdue checks instead of busy polling.
-- Load the environment's owning actor or swarm methodology before non-trivial delegation; this contract does not redefine runtime mechanics.
+When review follows implementation, first finish the authorized slice and name its exact state, checks and limits. Keep that review read-only. Reassess findings against the active contract before any further implementation; a finding is not authority.
 
 ## Authority, Contract, and Evidence
 
@@ -72,82 +66,19 @@ Do not pause for acknowledgment, restate settled direction, or offer options whe
 
 ## Execution Kernel
 
-Terms:
+Apply this decision to the current authorized slice, not to an unlimited backlog. It does not schedule future passes.
 
-- `Relevant closure`: The smallest set of implementation, callers, tests, configuration, documentation, state, and evidence needed to judge the active contract safely.
-- `Fresh evidence`: Evidence that still applies after the latest affected change.
-- `Retained task changes`: Changes kept in the final task state, excluding unrelated pre-existing work.
-- `Minimal`: No known retained task change remains removable within the inspected closure; this does not claim a globally minimum solution.
-- `Verified`: Sufficiently evidenced for the active contract and inspected closure, not certainty beyond them.
+1. Inspect the smallest relevant set of implementation, callers, tests, configuration, docs and state. Recheck authority and contract changes when new evidence arrives.
+2. Identify obligations not yet covered by fresh evidence. Judge claims from remaining work, observed failures and external reports as admitted, rejected, duplicate or unresolved. Workflow order, habit and availability create no obligation.
+3. Admit an act only when authorized and likely to meet an obligation or produce decisive evidence. Choose a sufficient set with no dispensable acts and take the next dependency-ready step. Refresh only what it invalidates.
+4. With no executable path, ask the smallest question only if an owner decision can unblock it. Otherwise report `BLOCKED` with the exact gap. At an execution limit report `BOUND_REACHED`; on external stop or redirect report `EXTERNAL_STOP`. Preserve the work and open obligations.
+5. When obligations are met, remove only known dispensable **task changes** if safe and authorized, then refresh affected evidence. Stop `VERIFIED` when no known removable change remains and evidence covers the retained result. This guarantees neither global minimality nor correctness beyond the inspected scope.
 
-```text
-A ← resolve applicable authorities using externally supplied precedence
-C ← bind active outcome, obligations, constraints, permissions,
-     required methods, artifacts, evidence, and limits from A
-E ← inspect relevant closure(C)
+## Evidence reuse
 
-loop:
-    ΔA ← authoritative changes and newly discovered applicable authorities
-    A ← refresh A with ΔA using externally supplied precedence
-    ΔC ← contract changes entailed only by:
-          - ΔA; or
-          - a preservation duty entailed by A and concrete E
-    C ← amend C by ΔC
-    track every ΔC; report material deltas
-
-    O ← obligations(C) not sufficiently evidenced by fresh E
-
-    if O = ∅:
-        R ← retained task changes known removable while preserving C
-             and all final-state evidence
-
-        if R = ∅:
-            halt VERIFIED
-
-        remove R
-        E ← refresh only evidence invalidated by removal
-        continue
-
-    K ← material candidate claims from:
-         - open obligations in O;
-         - observed failures; and
-         - externally supplied claims
-    D ← adjudicate K as:
-         ADMITTED | REJECTED | DUPLICATE | UNRESOLVED
-
-    X ← obligations in O for which an ADMITTED claim supplies:
-         - an authorized executable closing act; or
-         - an authorized executable evidence-producing act
-
-    if X = ∅:
-        if an available owner decision can resolve an UNRESOLVED claim:
-            ask the smallest blocking question
-        halt BLOCKED with O and exact blockers
-
-    W ← a reliable deletion-minimal act set derived from those claims
-         whose success would close X or adjudicate whether X remains open
-    w ← the next dependency-ready act in W
-    execute w within A and C
-    E ← refresh the affected closure and evidence
-
-on an applicable execution bound before the local fixed point:
-    halt BOUND_REACHED with retained state, fresh evidence, and open obligations
-
-on explicit external stop or redirect:
-    halt EXTERNAL_STOP while preserving and reporting the current state
-```
-
-The kernel governs sequencing and termination. The rules below govern how to inspect, select acts, mutate files, and establish evidence; they do not create a second execution loop.
-
-## Act Necessity and Semantic Reuse
-
-- Apply the [Execution Kernel](#execution-kernel) to admit work. Workflow order, phase transitions, habit, availability, and “extra safety” do not create obligations by themselves.
-- Before repeating or superseding an act, identify what materially changed in its relevant inputs, conditions, authority, or required outcome. If nothing contract-relevant changed and the prior result remains applicable, classify the candidate act as `DUPLICATE` and do not execute it.
-- Reuse applicable prior work, decisions, artifacts, inspections, and evidence. Prefer the cheapest reliable equivalence proof—such as exact tree OID, artifact or schema digest, normalized configuration equality, or unchanged authoritative input—over reproducing an already established result.
-- A representation-only or topology-only transformation does not invalidate work bound to unchanged semantic state. Refresh only the conclusions or outputs whose actual dependencies changed.
-- Idempotence means repetition may be safe; it does not make repetition necessary or free. Do not regenerate, rebuild, reread, rewrite, retest, reformat, replan, or re-report solely because the same operation appears again in a workflow.
-- Repeat work only when repetition is itself part of the required outcome—such as reproducibility, statistical sampling, soak behavior, quorum, freshness, or an explicitly commit/ref-sensitive proof—or when prior work failed, remained incomplete, expired, or cannot be shown equivalent.
-- When dependency sensitivity is materially unknown, inspect the owner first and perform the narrowest act that resolves the uncertainty. Escalate only when equivalence cannot be established safely.
+- Before repeating an act, identify what changed in its inputs, authority, conditions or required outcome. If nothing relevant changed, reuse the result. Idempotence is not a reason to repeat work.
+- Prefer a cheap equivalence proof: exact tree OID for tree-bound checks, artifact or schema digest, normalized configuration or unchanged authoritative input. A topology or representation change alone need not invalidate semantic evidence. Inspect the check owner for unknown sensitivity and resolve it narrowly.
+- Repeat only for required independent samples, reproducibility, soak, quorum, freshness or commit/ref-specific proof, or when earlier evidence failed, expired, remained incomplete or cannot be shown equivalent. Reconcile uncertain external effects before retrying.
 
 ## Act Selection
 
