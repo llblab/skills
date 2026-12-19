@@ -271,10 +271,9 @@ function resolveProviders(options, processEnv = env, random = Math.random) {
 // --- Formatting & Validation ---
 
 function parseDurationSeconds(value) {
-  if (typeof value === "number") return Number.isFinite(value) && value >= 0 ? value : 0;
-  if (typeof value !== "string") return 0;
-  const match = value.trim().match(/^(\d+(?:\.\d+)?)s$/);
-  return match ? Number(match[1]) : 0;
+  if (typeof value === "number") return value;
+  const match = typeof value === "string" && value.trim().match(/^(\d+(?:\.\d+)?)s$/);
+  return match ? Number(match[1]) : NaN;
 }
 
 function toIso6391Languages(hints, providerLabel) {
@@ -288,22 +287,29 @@ function toIso6391Languages(hints, providerLabel) {
 }
 
 function formatTime(seconds) {
-  const safe = Number.isFinite(Number(seconds)) && Number(seconds) >= 0 ? Number(seconds) : 0;
-  return [Math.floor(safe / 3600), Math.floor(safe / 60) % 60, Math.floor(safe) % 60]
+  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, Math.floor(seconds) % 60]
     .map((value) => String(value).padStart(2, "0"))
     .join(":");
 }
 
-function formatDiarizedSegments(segments, speakerField = "speaker") {
-  return segments
-    .map((segment) => {
-      const text = (segment?.text ?? "").trim();
-      if (!text) return "";
-      const speaker = segment?.[speakerField] || "Unknown speaker";
-      return `[${formatTime(segment?.start)}|${speaker}] ${text}`;
-    })
-    .filter(Boolean)
-    .join("\n");
+function formatDiarizedSegments(segments, speakerField = "speaker", transcript) {
+  const invalid = () => { throw new Error("Provider returned no usable speaker annotations"); };
+  if (!Array.isArray(segments) || (!segments.length &&
+      (typeof transcript !== "string" || transcript.trim()))) invalid();
+  return segments.map((segment) => {
+    const speaker = segment?.[speakerField];
+    const validSpeaker = typeof speaker === "string" ? speaker.trim() : Number.isSafeInteger(speaker);
+    if (!validSpeaker || typeof segment?.text !== "string" || !segment.text.trim() ||
+        !Number.isFinite(segment.start) || segment.start < 0) invalid();
+    return `[${formatTime(segment.start)}|${speaker}] ${segment.text.trim()}`;
+  }).join("\n");
+}
+
+function segmentOutput(result, speakerField, diarize, json) {
+  const text = diarize
+    ? formatDiarizedSegments(result.segments, speakerField, result.text)
+    : result.text ?? "";
+  return json ? JSON.stringify(result, null, 2) : text;
 }
 
 function guessMimeType(file, map = GENERAL_AUDIO_TYPES) {
@@ -383,24 +389,7 @@ async function transcribeOpenAI(options, audio, key) {
   }
   const result = await response.json().catch(() => null);
   if (typeof result?.text !== "string") throw new Error("OpenAI returned no transcription text");
-  if (
-    diarize &&
-    (!Array.isArray(result.segments) ||
-      (result.text.trim() && !result.segments.length) ||
-      !result.segments.every(
-        (segment) =>
-          typeof segment?.text === "string" &&
-          typeof segment.speaker === "string" &&
-          segment.speaker.length > 0 &&
-          Number.isFinite(segment.start) &&
-          segment.start >= 0,
-      ))
-  ) {
-    throw new Error("OpenAI returned no usable speaker annotations");
-  }
-  if (options.json) return JSON.stringify(result, null, 2);
-  if (!diarize) return result.text;
-  return formatDiarizedSegments(result.segments, config.speakerField);
+  return segmentOutput(result, config.speakerField, diarize, options.json);
 }
 
 async function transcribeGroq(options, audio, key) {
@@ -434,8 +423,7 @@ async function transcribeGroq(options, audio, key) {
   if (!options.diarize && !options.json) return response.text();
   const result = await response.json().catch(() => null);
   if (!result || typeof result !== "object") throw new Error("Groq returned invalid JSON");
-  if (options.json) return JSON.stringify(result, null, 2);
-  return formatDiarizedSegments(result.segments ?? [], config.speakerField) || result.text || "";
+  return segmentOutput(result, config.speakerField, options.diarize, options.json);
 }
 
 async function transcribeMistral(options, audio, key) {
@@ -470,11 +458,7 @@ async function transcribeMistral(options, audio, key) {
   }
   const result = await response.json().catch(() => null);
   if (!result || typeof result !== "object") throw new Error("Mistral returned invalid JSON");
-  if (options.json) return JSON.stringify(result, null, 2);
-  if (options.diarize && Array.isArray(result.segments)) {
-    return formatDiarizedSegments(result.segments, config.speakerField) || result.text || "";
-  }
-  return result.text ?? "";
+  return segmentOutput(result, config.speakerField, options.diarize, options.json);
 }
 
 async function transcribeGemini(options, audio, key) {
@@ -526,7 +510,7 @@ async function transcribeGemini(options, audio, key) {
   }
   const result = await response.json().catch(() => null);
   if (!result || typeof result !== "object") throw new Error("Gemini returned invalid JSON");
-  if (options.json) return JSON.stringify(result, null, 2);
+  if (options.json && !options.diarize) return JSON.stringify(result, null, 2);
   if (!Array.isArray(result.candidates) || !result.candidates.length) {
     const blockReason = result.promptFeedback?.blockReason;
     throw new Error(
@@ -535,16 +519,13 @@ async function transcribeGemini(options, audio, key) {
   }
   const parts = result.candidates[0]?.content?.parts ?? [];
   if (options.diarize) {
-    const lines = parts
-      .map((part) => {
-        const text = (part?.audioTranscription?.text ?? part?.text ?? "").trim();
-        if (!text) return "";
-        const speaker = part?.audioTranscription?.speakerLabel || "Unknown speaker";
-        const start = parseDurationSeconds(part?.audioTranscription?.words?.[0]?.startOffset);
-        return `[${formatTime(start)}|${speaker}] ${text}`;
-      })
-      .filter(Boolean);
-    return lines.join("\n");
+    const segments = parts.map(({ audioTranscription: audio }) => ({
+      text: audio?.text,
+      speaker: audio?.speakerLabel,
+      start: parseDurationSeconds(Array.isArray(audio?.words) && audio.words[0]?.startOffset),
+    }));
+    const text = formatDiarizedSegments(segments);
+    return options.json ? JSON.stringify(result, null, 2) : text;
   }
   return parts
     .map((part) => (part?.audioTranscription?.text ?? part?.text ?? "").trim())

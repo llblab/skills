@@ -6,8 +6,8 @@
 
 - Keep `scripts/say.sh` a delegation-only Bash wrapper around `scripts/say.mjs`.
 - Keep stdout strictly clean: raw WAV bytes for `--output -`, spoken text in playback mode, voice catalog for `--list-voices`; diagnostics belong on stderr.
-- Never print `GEMINI_API_KEY` or auth headers; redact the active key from error messages.
-- Only Gemini is implemented. Keep the provider seam intact when adding providers, and never reintroduce a silent cross-provider retry without explicitly documenting it.
+- Never print provider keys or auth headers; redact active keys from diagnostics.
+- Keep provider selection explicit: `auto` uses Gemini only. Never silently retry with another provider.
 
 ### Discovered Constraints
 

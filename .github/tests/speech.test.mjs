@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { synthesize, parseArgs, redactSecrets } from '../../text-to-speech/scripts/say.mjs';
+import { pcmToWav, synthesize, parseArgs, redactSecrets } from '../../text-to-speech/scripts/say.mjs';
 
 test('doctor reports presence without disclosing configuration values', () => {
   for (const script of ['speech-to-text/scripts/transcribe.mjs','text-to-speech/scripts/say.mjs']) {
@@ -141,4 +141,78 @@ test('ElevenLabs round trip with mocked PCM and Russian multipart transcription'
   await assert.rejects(synthesize('x', parseArgs(args), env), /VOICE_ID/);
   writeFileSync(file, await synthesize('Привет', parseArgs([...args,'--voice','voice_id']), env));
   assert.equal(await transcribe(sttArgs([...args, '--lang','ru',file]), env), 'Привет');
+});
+
+test('diarization validates before rendering or returning provider JSON', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'speech-'));
+  const file = join(dir, 'test.wav');
+  writeFileSync(file, pcmToWav(Buffer.alloc(2)));
+  const original = global.fetch;
+  t.after(() => { global.fetch = original; rmSync(dir, {recursive:true, force:true}); });
+  const env = {OPENAI_API_KEY:'open-test', GROQ_API_KEY:'groq-test',
+    MISTRAL_API_KEY:'mistral-test', GEMINI_API_KEY:'gem-test'};
+  const notices = [];
+  const run = (provider, ...flags) => transcribe(
+    sttArgs([file,'--provider',provider,'--diarize',...flags]), env, msg => notices.push(msg));
+  let response;
+  global.fetch = async () => Response.json(response);
+  const gemini = parts => ({candidates:[{content:{parts}}]});
+  for (const provider of ['groq','mistral','gemini','openai']) {
+    const field = provider === 'mistral' ? 'speaker_id' : 'speaker';
+    const segment = (speaker, start) => provider === 'gemini'
+      ? {audioTranscription:{text:'Yes', speakerLabel:speaker, words:[{startOffset:start}]}}
+      : {text:'Yes', [field]:speaker, start};
+    const payload = segments => provider === 'gemini' ? gemini(segments) : {text:'Yes', segments};
+    const good = segment(0, provider === 'gemini' ? '0s' : 0);
+    response = payload([good]);
+    assert.equal(await run(provider), '[00:00:00|0] Yes');
+    assert.deepEqual(JSON.parse(await run(provider,'--json')), response);
+    for (const bad of [[], [{text:'Yes'}], [good,segment(' ',0)], [segment({},0)],
+      [segment('A',undefined)], [segment('A',-1)], [segment('A','2bad')]]) {
+      response = payload(bad);
+      for (const flags of [[],['--json']]) await assert.rejects(run(provider,...flags), /annotations/);
+    }
+    if (provider !== 'gemini') {
+      response = {text:'',segments:[]};
+      assert.equal(await run(provider),'');
+      response = {text:'Yes',segments:[{...good,text:' '}]};
+      await assert.rejects(run(provider,'--json'), /annotations/);
+    }
+  }
+  assert.equal(notices.length,0);
+  const replies = [{text:'Yes'}, {text:'Yes',segments:[{text:'Yes',speaker_id:'B',start:1}]}];
+  global.fetch = async () => Response.json(replies.shift());
+  const expected = replies[1];
+  assert.deepEqual(JSON.parse(await run('groq,mistral','--json')), expected);
+  assert.equal(notices.length,1);
+});
+
+test('Gemini validates each PCM or RIFF part, skipping padded metadata, not audio', async t => {
+  const original = global.fetch;
+  t.after(() => { global.fetch = original; });
+  const part = (buffer, mimeType) => ({inlineData:{data:buffer.toString('base64'),mimeType}});
+  const run = (...parts) => {
+    global.fetch = async () => Response.json({candidates:[{content:{parts}}]});
+    return synthesize('x',parseArgs([]),{GEMINI_API_KEY:'fixture'});
+  };
+  const pcm = Buffer.from([1,2]);
+  const wav = pcmToWav(pcm);
+  const junk = Buffer.from('JUNK\x01\0\0\0x\0');
+  const padded = Buffer.concat([wav.subarray(0,36), junk, wav.subarray(36), junk]);
+  padded.writeUInt32LE(padded.length-8,4);
+  assert.deepEqual(await run(part(padded,'audio/wav')), wav);
+  assert.deepEqual(await run(part(padded),part(wav,'audio/wav'),part(pcm),
+    part(pcm,'audio/L16;codec=pcm;rate=24000')),pcmToWav(Buffer.concat([pcm,pcm,pcm,pcm])));
+  for (const offset of [4,16,20,22,24,28,32,34,40]) {
+    const bad = Buffer.from(wav);
+    bad[offset]++;
+    await assert.rejects(run(part(bad,'audio/wav')), /WAV/);
+    await assert.rejects(run(part(wav),part(bad)), /WAV/);
+  }
+  for (const bad of [part(padded.subarray(0,-1)),part(pcm,'audio/wav'),part(wav,'audio/L16'),
+    part(pcm,'audio/mpeg'),part(pcm,'audio/L24'),part(pcm,'audio/L16;channels=2'),
+    part(pcm,'audio/L16;rate=16000'),part(pcm,'audio/L16;rate=24000bad'),
+    part(Buffer.alloc(1)),part(Buffer.alloc(0))]) {
+    await assert.rejects(run(part(pcm),bad,bad), /Gemini/);
+  }
 });

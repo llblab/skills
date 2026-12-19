@@ -200,25 +200,15 @@ function resolveProvider(spec = "auto") {
 
 // --- Audio ---
 
-function parsePcmMimeType(mimeType) {
-  const [fileType = "", ...params] = String(mimeType || "").split(";").map((part) => part.trim());
-  const [, format = ""] = fileType.split("/");
-  const parsed = { numChannels: 1, sampleRate: 24_000, bitsPerSample: 16 };
-  if (/^l\d+$/i.test(format)) {
-    const bits = Number.parseInt(format.slice(1), 10);
-    if (Number.isFinite(bits) && bits > 0) parsed.bitsPerSample = bits;
-  }
+function parsePcmMimeType(mimeType = "") {
+  const [type, ...params] = mimeType.toLowerCase().split(";").map(part => part.trim());
+  if (!["", "audio/l16", "audio/pcm", "audio/raw"].includes(type))
+    throw new Error("Unsupported Gemini PCM type");
   for (const param of params) {
-    const [key, value] = param.split("=").map((part) => part.trim().toLowerCase());
-    if (key === "rate") {
-      const rate = Number.parseInt(value, 10);
-      if (Number.isFinite(rate) && rate > 0) parsed.sampleRate = rate;
-    } else if (key === "channels") {
-      const channels = Number.parseInt(value, 10);
-      if (Number.isFinite(channels) && channels > 0) parsed.numChannels = channels;
-    }
+    if (!/^(?:rate\s*=\s*24000|channels\s*=\s*1|codec\s*=\s*pcm|bits\s*=\s*16)$/.test(param))
+      throw new Error("Expected Gemini 24 kHz mono 16-bit PCM");
   }
-  return parsed;
+  return { numChannels: 1, sampleRate: 24_000, bitsPerSample: 16 };
 }
 
 function createWavHeader(dataLength, { numChannels = 1, sampleRate = 24_000, bitsPerSample = 16 } = {}) {
@@ -253,13 +243,36 @@ function pcmToWav(pcm, options) {
 function isRiffWav(buffer) {
   return (
     buffer.length >= 12 &&
-    buffer.toString("ascii", 0, 4) === "RIFF" &&
-    buffer.toString("ascii", 8, 12) === "WAVE"
+    buffer.toString("latin1", 0, 4) === "RIFF" &&
+    buffer.toString("latin1", 8, 12) === "WAVE"
   );
 }
 
-function stripWavHeader(buffer) {
-  return isRiffWav(buffer) && buffer.length > 44 ? buffer.subarray(44) : buffer;
+function wavSamples(buffer) {
+  const invalid = () => { throw new Error("Expected complete Gemini 24 kHz mono 16-bit PCM WAV"); };
+  if (!isRiffWav(buffer) || buffer.readUInt32LE(4) + 8 !== buffer.length) invalid();
+  const expected = createWavHeader(0).subarray(20, 36);
+  let formatSeen = false;
+  let samples;
+  for (let offset = 12; offset < buffer.length;) {
+    if (offset + 8 > buffer.length) invalid();
+    const id = buffer.toString("latin1", offset, offset + 4);
+    const size = buffer.readUInt32LE(offset + 4);
+    const start = offset + 8;
+    const end = start + size;
+    offset = end + (size % 2); // RIFF pads odd chunks to a word boundary.
+    if (offset > buffer.length) invalid();
+    if (id === "fmt ") {
+      if (formatSeen || !(size === 16 || (size === 18 && buffer.readUInt16LE(start + 16) === 0)) ||
+          !buffer.subarray(start, start + 16).equals(expected)) invalid();
+      formatSeen = true;
+    } else if (id === "data") {
+      if (!formatSeen || samples || !size || size % 2) invalid();
+      samples = buffer.subarray(start, end);
+    }
+  }
+  if (!samples) invalid();
+  return samples;
 }
 
 // --- Provider ---
@@ -285,13 +298,21 @@ function buildVoiceConfig(voice) {
 }
 
 function toWavBuffer(parts) {
-  const audioParts = parts.filter((part) => part?.inlineData?.data);
+  const audioParts = parts.filter(part => part?.inlineData !== undefined);
   if (!audioParts.length) return null;
-  const firstMime = String(audioParts[0].inlineData.mimeType || "").toLowerCase();
-  const decoded = audioParts.map((part) => Buffer.from(part.inlineData.data, "base64"));
-  if (audioParts.length === 1 && isRiffWav(decoded[0])) return decoded[0];
-  const pcm = Buffer.concat(decoded.map(stripWavHeader));
-  return pcmToWav(pcm, parsePcmMimeType(firstMime));
+  const samples = audioParts.map(({ inlineData: { data, mimeType = "" } }) => {
+    if (typeof data !== "string" || !data) throw new Error("Missing Gemini audio data");
+    const buffer = Buffer.from(data, "base64");
+    if (buffer.toString("base64") !== data) throw new Error("Invalid Gemini audio base64");
+    const type = mimeType.trim().toLowerCase();
+    if (type === "audio/wav" || type === "audio/x-wav" ||
+        (!type && buffer.toString("latin1", 0, 4) === "RIFF")) return wavSamples(buffer);
+    parsePcmMimeType(type);
+    if (buffer.toString("latin1", 0, 4) === "RIFF" || buffer.length % 2)
+      throw new Error("Expected complete Gemini raw PCM samples");
+    return buffer;
+  });
+  return pcmToWav(Buffer.concat(samples));
 }
 
 async function synthesizeGemini(text, options, key) {

@@ -1,13 +1,13 @@
 ---
 name: speech-to-text
-description: Transcribe recorded audio or voice messages into text locally with whisper.cpp or through OpenAI, Groq, Mistral, Gemini, xAI or ElevenLabs, with automatic provider fallback, optional language hints, recognition context, JSON output, and timestamped speaker labels. Not speech synthesis or translation.
+description: Transcribe audio or voice messages with local whisper.cpp or cloud providers. Supports fallback, language hints, prompts, JSON and timestamped speaker labels. Not synthesis or translation.
 ---
 
 # Speech to Text
 
 Optional pi-actors integration: run `actors_spawn recipe=speech-to-text/transcribe` with the appropriate `values`, or install with `actors_tool_register name=speech_to_text_transcribe from=speech-to-text/transcribe`. Reuse existing tools; check `callable_now` before invocation. Use `file` for authorized audio only. Cloud provider calls send audio off-device, may incur charges and may fall back to another provider.
 
-Standalone Node.js speech-to-text client for OpenAI, Groq, Mistral, Gemini, xAI and ElevenLabs. Run `scripts/transcribe.sh` relative to this skill directory (canonical client: `scripts/transcribe.mjs`). Requires Node.js 18+, Bash and, for cloud use, internet access, and at least one exported provider key (`OPENAI_API_KEY`, `GROQ_API_KEY`, `MISTRAL_API_KEY`, `GEMINI_API_KEY` `XAI_API_KEY` or `ELEVENLABS_API_KEY`). Do not put API keys in commands or logs, and do not upload audio the user did not authorize sending to the selected provider(s).
+Run `scripts/transcribe.sh` from this skill directory (client: `scripts/transcribe.mjs`). Requires Node.js 18+, Bash and, for cloud use, internet access and the exported key listed below for each selected provider. Never put keys in commands or logs or upload audio without authorization for that provider.
 
 **Diagnostics:** Run `scripts/transcribe.sh --doctor` or `speech-to-text/doctor` with pi-actors. Reports key presence and local prerequisites, not account validity or quota. No requests, playback or downloads. Install with `actors_tool_register name=speech_to_text_doctor from=speech-to-text/doctor`.
 
@@ -50,7 +50,7 @@ Standalone Node.js speech-to-text client for OpenAI, Groq, Mistral, Gemini, xAI 
 - `--lang`, `--language`, `-l` — optional ISO-639-1 / BCP-47 language code (e.g. `ru`, `en-US`) or `auto`. Repeatable with OpenAI `gpt-transcribe` and Gemini.
 - `--model`, `-m` — override provider model (`default` uses the provider default).
 - `--prompt` — recognition context for names or domain vocabulary (OpenAI non-diarized and Groq only; not translation).
-- `--diarize`, `-d` — output `[HH:MM:SS|speaker] text` segments preserving provider speaker labels without guessing identities. Accepts bare flag or `true`/`false`.
+- `--diarize`, `-d` — output `[HH:MM:SS|speaker] text` segments preserving provider speaker labels without guessing identities. Accepts bare flag or `true`/`false`. Missing or invalid speaker labels or start times fail the attempt even with `--json`; only an authorized fallback chain can try another provider.
 - `--json` — print the formatted provider JSON response on stdout.
 - `--help`, `-h` — usage.
 

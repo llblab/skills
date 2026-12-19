@@ -1,6 +1,6 @@
 ---
 name: text-to-speech
-description: Synthesize speech or voiceover from supplied text locally with eSpeak NG or with xAI, ElevenLabs, OpenAI or Gemini 3.8 Flash TTS, optionally styled and with prebuilt or custom voices; save 24 kHz mono WAV or play locally. Not audio transcription.
+description: Synthesize speech or voiceover from text with local eSpeak NG or cloud voices. Supports style instructions, custom voices, 24 kHz mono WAV and local playback. Not transcription.
 ---
 
 # Text to Speech
@@ -57,6 +57,6 @@ OpenAI uses the speech REST endpoint with raw PCM and optional `instructions`. `
 
 ## Playback & Output
 
-- Audio is always a real 24 kHz mono 16-bit WAV, whether the provider returns a complete WAV or headerless `audio/L16` PCM; multiple audio parts are concatenated into one valid container.
+- Output is 24 kHz mono 16-bit WAV. Gemini parts may be PCM WAV or raw `audio/L16` (assumed for headerless audio without MIME metadata). The client combines validated samples and rejects incompatible formats or incomplete samples rather than resampling.
 - Without `--output`, the WAV is written to a temp file, played detached by an auto-detected local player (`ffplay`, `mpv`, `vlc`/`cvlc`, `afplay`, `paplay`, `aplay`, or the Windows default app), and the spoken text is printed to stdout.
 - Diagnostics go to stderr with the API key redacted; failures exit nonzero without writing a partial file.
