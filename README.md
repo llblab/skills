@@ -1,51 +1,55 @@
 # @llblab/skills
 
-Each skill works independently of Pi. For skills with executable Recipes, **pi-actors is the reference runtime for installing those capabilities as tools**.
+Independent skills for coding agents. Use them individually or combine them around a task.
 
-Choose one source for each skill:
+## Understand a problem
 
-- **Standalone:** place skill directories in your host's project or global skill directory. Pi scans `~/.agents/skills/` automatically.
-- **Pi package:** run `pi install npm:@llblab/skills`. Pi discovers the skills through the package's static `pi.skills` manifest. Use package filters to exclude names already supplied elsewhere.
+[**Brain Storm**](brain-storm/SKILL.md) helps you explore alternatives, investigate an open question or choose an approach. Start with whichever decision you need to make.
 
-**Upgrading to 4.x:** static discovery is unchanged. The optional adapter no longer fills unoccupied names. Remove `pi-extension.js` from `-e` arguments or extension settings and replace imports of `@llblab/skills/pi-extension` with native skill discovery. Do not install the package a second time if Pi already scans this checkout.
+[**Extra Self**](extra-self/SKILL.md) examines the incentives and feedback loops that keep a problem alive long after its apparent cause has been fixed.
 
-## Choose the outcome
+[**Semantic Atlas**](semantic-atlas/SKILL.md) explains how a system works, from a single request traced in conversation to an interactive map you can explore offline.
 
-- [Brain Storm](brain-storm/SKILL.md) can explore options, **conduct research** or converge on a design. Ask for one directly: “Compare these sources, explain the disagreement and tell me what would settle it.” Asking for an inquiry brief stops at the plan. In longer work, carry the chosen outcome separately from the route and name what would reopen the decision.
-- [Coding Contract](coding-contract/SKILL.md) governs authorized implementation. For a separate [Re-Review](re-review/SKILL.md), hand off the exact result, evidence and limits. A review checks the integrated outcome, not just the last change, and returns a verdict, not edits.
-- [Speech to Text](speech-to-text/SKILL.md) uses bundled TinyASR when no automatic cloud keys or overrides are configured. Pin `--provider tinyasr` to stay offline. TinyLID selects English, Russian or Ukrainian offline unless a language is specified. Node.js alone handles 16 kHz mono PCM16 WAV; other formats need FFmpeg. See [component licenses](speech-to-text/tinyasr/NOTICE.md).
-- [Shader Optimization](shader-optimization/SKILL.md) simplifies GPU shader code and checks visual trade-offs. Try “Reduce the cost of this animated fragment shader while keeping its soft edges and color response.”
-- [ABCd Context](abcd-context/SKILL.md) audits without changing files or installing tools. Request reconciliation to apply corrections.
-- [Release Flow](release-flow/SKILL.md) is for an explicitly authorized release, not a readiness check. It distinguishes who creates the tag from who publishes the result.
+## Work on a codebase
 
-These are independent choices, not a required pipeline. Follow each skill's local links for the selected operation, such as a rendered film rather than an interface transition.
+[**Ego Peer**](ego-peer/SKILL.md) checks who owns the work in a shared checkout and helps you contribute without disturbing someone else’s changes.
 
-## Install a capability with pi-actors
+[**Domain DAG**](domain-dag/SKILL.md) traces dependencies to show where behavior belongs, which interfaces should be public and how to break import cycles.
 
-Once your host has discovered the skill and pi-actors is available, ask the agent to run a Recipe once or install it as a persistent tool. For example, choose one:
+[**Coding Contract**](coding-contract/SKILL.md) takes an authorized change from investigation to tested code, keeping the scope clear and reporting what remains unverified.
 
-```text
-actors_spawn recipe=abcd-context/triage values={"path":"."}
-actors_tool_register name=abcd_context_triage from=abcd-context/triage
-```
+## Design an experience
 
-The first checks the current project. The second registers a shortcut without running the check. Reuse existing tools and verify `callable_now` before invoking a new one. For reusable combinations, use named Recipe imports. See each skill’s SKILL.md for supported operations, prerequisites and effects.
+[**Frontend Design**](frontend-design/SKILL.md) shapes what people notice first, what they can do next and how they recover from mistakes across screen sizes and input methods.
 
-## Run the validators without an agent
+[**Motion Design**](motion-design/SKILL.md) guides attention through timing and continuity, from a panel closing in an interface to a scene unfolding in a film.
 
-Install as a development dependency with `npm install -D @llblab/skills`. From the consuming repository:
+[**Shader Optimization**](shader-optimization/SKILL.md) reduces GPU work while preserving the look of an effect. It checks visual differences separately from measured speed gains.
+
+## Work with speech
+
+[**Speech to Text**](speech-to-text/SKILL.md) transcribes recordings and voice notes. Bundled TinyASR and TinyLID recognize English, Russian and Ukrainian offline. Use `--provider tinyasr` to keep audio local even when cloud keys are configured.
+
+[**Text to Speech**](text-to-speech/SKILL.md) turns a script into narration for playback or export to WAV, with local eSpeak NG or a choice of cloud voices.
+
+## Maintain a project
+
+[**ABCd Context**](abcd-context/SKILL.md) finds contradictions between project instructions, open work, release history and documentation. An audit leaves files untouched.
+
+[**Re-Review**](re-review/SKILL.md) checks whether a change solves the original problem, especially when the parts pass separately but fail together. It reports findings without editing the work.
+
+[**Release Flow**](release-flow/SKILL.md) traces an authorized GitHub release from the action that triggers publication to verification of the published revision on GitHub and npm.
+
+[**Skill Evolution**](skill-evolution/SKILL.md) replays real tasks to find out why a skill fell short. Did the agent miss the skill, misapply it, or need a capability it lacked?
+
+## Installation
+
+Copy a complete skill directory into your agent’s skills folder. Each linked `SKILL.md` describes its requirements and usage.
+
+To install the collection in Pi:
 
 ```sh
-npm exec -- abcd-context . --limit=5
-npm exec -- domain-dag --root .
+pi install npm:@llblab/skills
 ```
 
-Both commands run locally. The first checks project documentation; the second checks source imports. Verify the reported file and edge counts before trusting a clean graph. For nonstandard layouts pass `--config path/to/config.json` to domain-dag. Neither command requires Pi or registers tools.
-
-## Maintaining this collection
-
-See [project rules](https://github.com/llblab/skills/blob/main/AGENTS.md), [open work](https://github.com/llblab/skills/blob/main/BACKLOG.md) and the [context validator](abcd-context/README.md).
-
-## Evolving variants
-
-Use [skill-evolution](skill-evolution/SKILL.md) (formerly `agent-bootstrap`) to compare, promote or reconcile authorized copies. Update explicit name filters and invocations on upgrade. Discovery never edits files. Keep host-specific adaptations even when a shared behavior converges.
+Contributors can check the [project guidelines](https://github.com/llblab/skills/blob/main/AGENTS.md), browse [open work](https://github.com/llblab/skills/blob/main/BACKLOG.md) or run the [context validator](abcd-context/README.md).
