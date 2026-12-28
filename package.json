@@ -1,6 +1,6 @@
 {
   "name": "@llblab/skills",
-  "version": "3.4.1",
+  "version": "4.0.0",
   "bin": {
     "abcd-context": "abcd-context/scripts/validate-context.mjs",
     "domain-dag": "domain-dag/scripts/validate-domain-dag.mjs"
@@ -8,10 +8,9 @@
   "private": false,
   "type": "module",
   "exports": {
-    "./pi-extension": "./pi-extension.js",
     "./*": "./*"
   },
-  "description": "15 standalone agent skills for software execution, design, research, review, context, releases, collaboration, skill development, interactive documentation, and speech.",
+  "description": "Standalone agent skills for software execution, design, research, review, context, releases, collaboration, skill development, interactive documentation, and speech.",
   "keywords": [
     "agent-skills",
     "ai",
@@ -25,7 +24,7 @@
     "text-to-speech",
     "speech-to-text"
   ],
-  "license": "MIT",
+  "license": "SEE LICENSE IN speech-to-text/tinyasr/NOTICE.md",
   "bugs": {
     "url": "https://github.com/llblab/skills/issues"
   },
@@ -34,7 +33,7 @@
     "url": "git+https://github.com/llblab/skills.git"
   },
   "scripts": {
-    "test": "node --test .github/tests/decisions.test.mjs .github/tests/speech.test.mjs .github/tests/recipes.test.mjs .github/tests/boundaries.test.mjs .github/tests/pi-extension.test.mjs semantic-atlas/scripts/build.test.mjs semantic-atlas/scripts/pages.test.mjs && node abcd-context/scripts/_self-test.mjs",
+    "test": "node --test .github/tests/decisions.test.mjs .github/tests/speech.test.mjs .github/tests/recipes.test.mjs .github/tests/boundaries.test.mjs semantic-atlas/scripts/build.test.mjs semantic-atlas/scripts/pages.test.mjs && node abcd-context/scripts/_self-test.mjs",
     "validate": "npm test && node domain-dag/scripts/validate-domain-dag.mjs && node abcd-context/scripts/validate-context.mjs . && npm audit --omit=dev && node .github/tests/package.mjs"
   },
   "files": [
@@ -52,8 +51,7 @@
     "semantic-atlas/",
     "shader-optimization/",
     "speech-to-text/",
-    "text-to-speech/",
-    "pi-extension.js"
+    "text-to-speech/"
   ],
   "publishConfig": {
     "access": "public"

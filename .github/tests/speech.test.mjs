@@ -1,4 +1,4 @@
-import { transcribe, parseArgs as sttArgs } from '../../speech-to-text/scripts/transcribe.mjs';
+import { transcribe, resolveProviders, parseArgs as sttArgs } from '../../speech-to-text/scripts/transcribe.mjs';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -65,6 +65,41 @@ test('offline requests reject cloud mixing and missing prerequisites before fetc
   assert.equal(calls, 0);
 });
 
+test('TinyASR stays offline, including failures and explicit environment selection', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'tinyasr-'));
+  const file = join(dir, 'sample.ogg');
+  writeFileSync(file, 'fixture');
+  const original = global.fetch;
+  let requests = 0;
+  global.fetch = () => { requests++; throw Error('unexpected network'); };
+  t.after(() => { global.fetch = original; rmSync(dir, { recursive: true, force: true }); });
+  const env = { PATH: '', STT_PROVIDER: 'tinyasr', OPENAI_API_KEY: 'test' };
+  const run = (...args) => transcribe(sttArgs([file, ...args]), env);
+  for (const list of ['tinyasr,openai', 'openai,tinyasr', 'tinyasr,local'])
+    assert.throws(() => sttArgs([file, '--provider', list]), /Invalid/);
+  assert.deepEqual(resolveProviders(sttArgs([file]), {}), ['tinyasr']);
+  assert.deepEqual(resolveProviders(sttArgs([file, '--provider', 'auto', '--model', 'default']), { GROQ_API_KEY: ' ' }), ['tinyasr']);
+  assert.deepEqual(resolveProviders(sttArgs([file]), { GROQ_API_KEY: 'test' }), ['groq']);
+  assert.deepEqual(resolveProviders(sttArgs([file]), { OPENAI_API_KEY: 'test' }), ['openai']);
+  assert.deepEqual(resolveProviders(sttArgs([file, '--provider', 'openai']), {}), ['openai']);
+  assert.deepEqual(resolveProviders(sttArgs([file, '--model', 'gpt-transcribe']), {}), ['openai']);
+  assert.deepEqual(resolveProviders(sttArgs([file, '--model', 'voice.tzf']), { GROQ_API_KEY: 'test' }), ['tinyasr']);
+  assert.deepEqual(resolveProviders(sttArgs([file]), { STT_PROVIDER: 'local' }), ['local']);
+  await assert.rejects(run('--model', 'custom.tzf'), /one model language/);
+  await assert.rejects(run('--lang', 'ru', '--lang', 'en'), /one model language/);
+  await assert.rejects(run('--lang', 'ru', '--diarize'), /diarization/);
+  await assert.rejects(run('--provider', 'tinyasr', '--lang', 'ru'), /ffmpeg/);
+  await assert.rejects(run('--provider', 'openai', '--model', 'test.tzf.gz'), /provider tinyasr/);
+  const wav = pcmToWav(Buffer.alloc(32002), { sampleRate: 16000 });
+  writeFileSync(file, wav);
+  await assert.rejects(run('--lang', 'ru'), /detected no speech/);
+  await assert.rejects(transcribe(sttArgs([file]), { PATH: '' }), /TinyLID detected no speech/);
+  await assert.rejects(transcribe(sttArgs([file]), { PATH: '', TINYASR_LANG: 'uk' }), /TinyASR detected no speech/);
+  writeFileSync(file, wav.subarray(0, -2));
+  await assert.rejects(run('--lang', 'en'), /Truncated WAV/);
+  assert.equal(requests, 0);
+});
+
 test('explicit OpenAI REST speech; no retries or silent provider changes', async t => {
   const env = { OPENAI_API_KEY: 'test-key', GEMINI_API_KEY: 'other-key' };
   const opts = parseArgs(['--provider=openai', '--instructions', 'Warm', '--voice', 'nova']);
@@ -111,7 +146,7 @@ test('explicit xAI uses PCM and multipart Russian STT without auto selection', a
     assert.deepEqual(JSON.parse(init.body), {text:'Да', voice_id:'eve', language:'auto', output_format:{codec:'pcm',sample_rate:24000}});
     return new Response(new Uint8Array(4), {headers:{'content-type':'audio/pcm'}});
   };
-  await assert.rejects(transcribe(sttArgs([file]),env), /No automatic/);
+  assert.deepEqual(resolveProviders(sttArgs([file]), env), ['tinyasr']);
   const args = ['--provider','xai'];
   writeFileSync(file, await synthesize('Да',parseArgs(args),env));
   assert.equal(await transcribe(sttArgs([...args,'--lang','ru',file]),env),'Да');

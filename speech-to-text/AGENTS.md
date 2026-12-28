@@ -8,7 +8,7 @@
 - Keep stdout limited to the requested transcript or JSON payload; fallback notices and diagnostics belong on stderr because attachment handlers insert stdout into user turns.
 - Never print `OPENAI_API_KEY`, `GROQ_API_KEY`, `MISTRAL_API_KEY`, `GEMINI_API_KEY`, or auth headers in diagnostics; redact active keys from error and fallback messages.
 - Validate arguments and file readability before attempting any provider call.
-- A single explicit `--provider <name>` must never fall back to a different cloud provider; `auto` shuffles only providers with present API keys and falls back through them, while explicit comma-separated chains follow their given order.
+- A single explicit `--provider <name>` must never fall back to a different cloud provider; `auto` uses bundled TinyASR when no automatic cloud keys or overrides are present; otherwise it shuffles only automatic providers with present API keys and falls back through them, while explicit comma-separated chains follow their given order.
 
 ### Discovered Constraints
 

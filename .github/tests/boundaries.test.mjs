@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-test('collection policy distinguishes internal, sibling and adapter imports', t => {
+test('collection policy distinguishes internal and sibling imports', t => {
   const root = mkdtempSync(join(tmpdir(), 'skill boundaries '));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   for (const name of ['a', 'b']) {
@@ -18,9 +18,7 @@ test('collection policy distinguishes internal, sibling and adapter imports', t 
   assert.equal(ok.status, 0, ok.stdout);
   assert.match(ok.stdout, /local edges 1/);
   writeFileSync(join(root, 'a/main.mjs'), 'import "../b/lib.mjs";');
-  writeFileSync(join(root, 'pi-extension.js'), 'import "./a/lib.mjs";');
   const bad = check();
   assert.equal(bad.status, 1, bad.stdout);
   assert.match(bad.stdout, /Keep skill packages independent/);
-  assert.match(bad.stdout, /Discovery must not load/);
 });

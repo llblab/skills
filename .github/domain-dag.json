@@ -2,6 +2,5 @@
   "sourceRoots": ["."],
   "requireHeaders": false,
   "excludePatterns": ["**/*.test.mjs", ".github/**", "**/example/**", "**/fixtures/**"],
-  "forbiddenEdges": [{"from": "pi-extension.js", "to": "*/**", "message": "Discovery must not load skill implementations"},
-    {"from": "*/**", "to": "*/**", "crossRootOnly": true, "message": "Keep skill packages independent"}]
+  "forbiddenEdges": [{"from": "*/**", "to": "*/**", "crossRootOnly": true, "message": "Keep skill packages independent"}]
 }
