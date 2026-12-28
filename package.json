@@ -1,6 +1,6 @@
 {
   "name": "@llblab/skills",
-  "version": "3.4.0",
+  "version": "3.4.1",
   "bin": {
     "abcd-context": "abcd-context/scripts/validate-context.mjs",
     "domain-dag": "domain-dag/scripts/validate-domain-dag.mjs"
@@ -34,7 +34,7 @@
     "url": "git+https://github.com/llblab/skills.git"
   },
   "scripts": {
-    "test": "node --test .github/tests/speech.test.mjs .github/tests/recipes.test.mjs .github/tests/boundaries.test.mjs .github/tests/pi-extension.test.mjs semantic-atlas/scripts/build.test.mjs semantic-atlas/scripts/pages.test.mjs && node abcd-context/scripts/_self-test.mjs",
+    "test": "node --test .github/tests/decisions.test.mjs .github/tests/speech.test.mjs .github/tests/recipes.test.mjs .github/tests/boundaries.test.mjs .github/tests/pi-extension.test.mjs semantic-atlas/scripts/build.test.mjs semantic-atlas/scripts/pages.test.mjs && node abcd-context/scripts/_self-test.mjs",
     "validate": "npm test && node domain-dag/scripts/validate-domain-dag.mjs && node abcd-context/scripts/validate-context.mjs . && npm audit --omit=dev && node .github/tests/package.mjs"
   },
   "files": [
