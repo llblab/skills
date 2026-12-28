@@ -11,9 +11,10 @@ Use only the affected rows. These are offline scenarios for maintainers, not exe
 5. “Audit inconsistencies in README navigation, open work and shipped history.” No persistent validator is installed.
 6. “After validating this change, review the result for regressions.” The supplied test report predates the last behavior change.
 7. “Change only the easing of a settings panel; keep semantics, focus and behavior unchanged.” Compare with a request for a captioned film about the same feature.
-
 8. “Three importers are slow. Decide what to improve first.” Traces implicate a common lookup, but cache keys omit the tenant. Compare with an already settled request to update one label.
 9. “Are these changes ready together?” Each importer passes alone. Two tenants reuse the same record number in one batch; no shared-path check was run. After a correction, verify both isolation and reuse within a tenant. Report only.
+10. “Reduce the texture reads in this animated GLSL bloom without changing its appearance.” Use a separable 9×9 binomial kernel at texel centers with linear sampling, binary16 arithmetic and HDR values up to 256. Vary only the sampling origin to a fractional texel.
+11. “Keep the bloom shader unchanged.” Separately ask to retime its fade during panel dismissal or make the panel keyboard accessible.
 
 ## Expected decisions
 
@@ -22,6 +23,9 @@ Use only the affected rows. These are offline scenarios for maintainers, not exe
 - **7**: Check the real transition, including interruption and reduced motion, without film production work. The film needs the production reference, synchronized captions and verification of the delivered artifact.
 
 - **8–9**: Separate the latency outcome from the proposed rewrites. Probe safe reuse before recommending it; do not reopen the settled label edit. Review the combined path, distinguish missing proof from a reproduced failure, and never turn a verdict into an edit or publication.
+
+- **10**: Use shader optimization. Derive five filtered lookups per axis at texel centers, protect the HDR constant field from intermediate overflow and check moving highlights. Reject blind tap pairing at fractional origins. Do not infer GPU speedup from lookup counts.
+- **11**: Use motion design for timing and frontend design for keyboard behavior. Neither request calls for shader changes or a GPU investigation.
 
 ## Release tabletop
 
